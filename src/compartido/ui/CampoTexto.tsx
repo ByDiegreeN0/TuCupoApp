@@ -12,6 +12,9 @@ import { textos } from '@/compartido/textos/es';
 import { Icono } from './Icono';
 import { IconoOcultar, IconoVer } from './iconos';
 
+/** HeroUI deja el borde transparente en reposo; sobre negro el campo casi no se distingue. */
+export const BORDE_CAMPO = 'ios:outline-field-border android:border-field-border';
+
 interface Props<T extends FieldValues>
   extends Omit<TextInputProps, 'value' | 'onChangeText' | 'onBlur' | 'className'> {
   control: Control<T>;
@@ -57,7 +60,13 @@ export function CampoTexto<T extends FieldValues>({
               accessibilityLabel={etiqueta}
               accessibilityHint={ayuda}
               textAlignVertical={multiline ? 'top' : 'center'}
-              className={`${multiline ? 'min-h-28 pt-3' : ''} ${secreto ? 'pr-14' : ''}`}
+              className={[
+                !fieldState.invalid && BORDE_CAMPO,
+                multiline && 'min-h-28 pt-3',
+                secreto && 'pr-14',
+              ]
+                .filter(Boolean)
+                .join(' ')}
             />
             {secreto && (
               <Pressable

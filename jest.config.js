@@ -1,9 +1,12 @@
 /** @type {import('jest').Config} */
 module.exports = {
   preset: 'jest-expo',
+  resolver: 'react-native-reanimated/jest/resolver',
   setupFilesAfterEnv: ['<rootDir>/src/compartido/pruebas/configuracionJest.ts'],
   moduleNameMapper: {
     '\\.css$': '<rootDir>/src/compartido/pruebas/cssVacio.js',
+    // Jest no carga los .mjs de Lucide: se usa su versión CommonJS.
+    '^lucide-react-native/icons/(.*)$': '<rootDir>/node_modules/lucide-react-native/dist/cjs/icons/$1.js',
     '^@/assets/(.*)$': '<rootDir>/assets/$1',
     '^@/(.*)$': '<rootDir>/src/$1',
   },
