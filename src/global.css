@@ -1,9 +1,68 @@
-:root {
-  --font-display:
-    Spline Sans, Inter, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji,
-    Segoe UI Symbol, Noto Color Emoji;
-  --font-mono:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
-  --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
-  --font-serif: Georgia, 'Times New Roman', serif;
+@import 'tailwindcss';
+@import 'uniwind';
+@import 'heroui-native/styles';
+
+/*
+ * TOKENS DE MARCA
+ * Este es el único lugar donde se definen colores, tipografía y radios.
+ * Para cambiar la marca se editan los valores de este archivo (y los dos
+ * colores de arranque de app.json, que el sistema lee antes de cargar la app).
+ */
+@theme {
+  --font-normal: 'Barlow_400Regular';
+  --font-medium: 'Barlow_500Medium';
+  --font-semibold: 'Barlow_600SemiBold';
+  --font-bold: 'Barlow_700Bold';
+  /* Condensada: horas, fechas, cifras y títulos. */
+  --font-cifra: 'BarlowCondensed_600SemiBold';
+
+  --radius: 0.625rem;
+}
+
+@layer theme {
+  :root {
+    @variant dark {
+      --background: #0b0909;
+      --foreground: #f7f2f0;
+
+      --surface: #181414;
+      --surface-foreground: var(--foreground);
+      --surface-secondary: #231d1d;
+      --surface-secondary-foreground: var(--foreground);
+      --surface-tertiary: #2e2626;
+      --surface-tertiary-foreground: var(--foreground);
+
+      --overlay: #1f1919;
+      --overlay-foreground: var(--foreground);
+      --backdrop: rgba(0, 0, 0, 0.7);
+
+      --muted: #b0a3a0;
+
+      --default: #2e2626;
+      --default-foreground: var(--foreground);
+
+      --accent: #d9202b;
+      --accent-foreground: #ffffff;
+
+      --field-background: #181414;
+      --field-foreground: var(--foreground);
+      --field-placeholder: #94878a;
+      --field-border: #4a3f3f;
+
+      --success: #4cc38a;
+      --success-foreground: #06170f;
+      --warning: #f2b04a;
+      --warning-foreground: #1d1202;
+      --danger: #ff7b72;
+      --danger-foreground: #210504;
+
+      --segment: #3a3030;
+      --segment-foreground: var(--foreground);
+
+      --border: #352c2c;
+      --separator: #352c2c;
+      --focus: #ff7b72;
+      --link: #ff8a83;
+    }
+  }
 }
