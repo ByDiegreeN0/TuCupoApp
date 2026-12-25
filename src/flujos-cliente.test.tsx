@@ -10,12 +10,16 @@ import { CUENTAS_DE_PRUEBA, servidor } from '@/servidor-simulado';
 
 const { reserva, detalle, cancelacion, agendar, estados } = textos.citas;
 
+/** Una falla de red se repite sola una vez antes de avisar. */
+const ESPERA = { timeout: 4000 };
+
 beforeEach(async () => {
   servidor.red.latencia = [0, 0];
   await useSesion.getState().iniciar(CUENTAS_DE_PRUEBA.cliente);
 });
 
 afterEach(async () => {
+  servidor.red.fallar = false;
   await act(async () => useSesion.getState().cerrar());
   clienteConsultas.clear();
 });
@@ -76,4 +80,16 @@ it('siempre tiene a la mano el botón de agendar en su inicio', async () => {
   await tocar(agendar);
   await screen.findByText(reserva.servicio);
   expect(ruta()).toBe('/agendar');
+});
+
+it('si falla la red muestra un solo aviso y se recupera al reintentar', async () => {
+  servidor.red.fallar = true;
+  await abrirRuta('/inicio');
+  expect(await screen.findAllByText(textos.errores.RED, {}, ESPERA)).toHaveLength(1);
+  expect(screen.getByLabelText(agendar)).toBeTruthy();
+
+  servidor.red.fallar = false;
+  await tocar(textos.comunes.reintentar);
+  expect(await screen.findByText(textos.citas.inicio.siguiente, {}, ESPERA)).toBeTruthy();
+  expect(screen.queryByText(textos.errores.RED)).toBeNull();
 });

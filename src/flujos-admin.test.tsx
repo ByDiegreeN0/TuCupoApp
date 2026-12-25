@@ -15,6 +15,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  servidor.red.fallar = false;
   await act(async () => useSesion.getState().cerrar());
   clienteConsultas.clear();
 });
@@ -129,4 +130,14 @@ describe('servicios', () => {
     expect(await screen.findByText(servicios.inactivo)).toBeTruthy();
     expect(screen.getByText('Corte clásico')).toBeTruthy();
   });
+});
+
+it('si falla la red en clientes, avisa y se recupera al reintentar', async () => {
+  servidor.red.fallar = true;
+  await abrirRuta('/clientes');
+  await screen.findByText(textos.errores.RED, {}, { timeout: 4000 });
+
+  servidor.red.fallar = false;
+  await tocar(comunes.reintentar);
+  expect(await screen.findAllByLabelText(/^Andrés Molina/)).not.toHaveLength(0);
 });
