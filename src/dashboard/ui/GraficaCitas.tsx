@@ -45,7 +45,9 @@ export function GraficaCitas({ serie, periodo }: Props) {
   const tituloPunto = punto && etiquetaPunto(punto.posicion, periodo);
 
   const leer = ({ nativeEvent }: GestureResponderEvent) =>
-    setElegido(Math.max(0, Math.min(puntos.length - 1, Math.floor(nativeEvent.locationX / espacio))));
+    setElegido(
+      Math.max(0, Math.min(puntos.length - 1, Math.floor(nativeEvent.locationX / espacio))),
+    );
   const mover = (pasos: number) =>
     setElegido((actual) =>
       Math.max(0, Math.min(puntos.length - 1, actual === null ? 0 : actual + pasos)),
@@ -57,7 +59,10 @@ export function GraficaCitas({ serie, periodo }: Props) {
     stacks: PARTES.map(({ clave }, indice) => ({ value: actual[clave], color: colores[indice] }))
       // La librería falla con una pila sin partes: un punto sin citas conserva la primera, en cero.
       .filter(({ value }, indice) => value > 0 || (indice === 0 && totalDe(actual) === 0))
-      .map((parte, indice) => ({ ...parte, marginBottom: indice === 0 ? 0 : separar(parte.value) })),
+      .map((parte, indice) => ({
+        ...parte,
+        marginBottom: indice === 0 ? 0 : separar(parte.value),
+      })),
   }));
 
   return (
@@ -81,7 +86,11 @@ export function GraficaCitas({ serie, periodo }: Props) {
         style={{ minHeight: ALTO + 40 }}
       >
         {ancho > 0 && (
-          <Animated.View entering={FadeIn.duration(DURACION.lenta)}>
+          // El contenedor ya se anuncia como un solo control: el dibujo no se lee pieza por pieza.
+          <Animated.View
+            entering={FadeIn.duration(DURACION.lenta)}
+            importantForAccessibility="no-hide-descendants"
+          >
             {elegido !== null && (
               <View
                 className="absolute rounded-lg bg-surface-tertiary"
@@ -121,7 +130,10 @@ export function GraficaCitas({ serie, periodo }: Props) {
                     key={posicion}
                     className="absolute text-center text-xs text-muted"
                     maxFontSizeMultiplier={1.1}
-                    style={{ left: espacio * (indice + 0.5) - ANCHO_ETIQUETA / 2, width: ANCHO_ETIQUETA }}
+                    style={{
+                      left: espacio * (indice + 0.5) - ANCHO_ETIQUETA / 2,
+                      width: ANCHO_ETIQUETA,
+                    }}
                   >
                     {etiqueta}
                   </Texto>

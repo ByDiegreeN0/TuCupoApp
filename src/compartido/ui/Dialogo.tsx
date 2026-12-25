@@ -15,7 +15,8 @@ export function Dialogo({ abierto, alCerrar, titulo, detalle, children }: Props)
   return (
     <Dialog isOpen={abierto} onOpenChange={(abre) => !abre && alCerrar()}>
       <Dialog.Portal className="px-5">
-        <Dialog.Overlay />
+        {/* Tocar fuera cierra, pero el lector de pantalla usa los botones: el fondo no tiene nombre. */}
+        <Dialog.Overlay accessible={false} importantForAccessibility="no" />
         <KeyboardAvoidingView behavior="padding">
           <Dialog.Content className="gap-5 rounded-3xl p-6">
             <View className="gap-1.5">

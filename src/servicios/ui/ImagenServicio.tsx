@@ -7,7 +7,9 @@ import { IconoServicios } from '@/compartido/ui/iconos';
 /** Imagen del servicio, o las tijeras de la marca si no tiene. El tamaño se define con className. */
 export function ImagenServicio({ uri, className }: { uri: string | null; className: string }) {
   return (
-    <View className={`items-center justify-center overflow-hidden bg-surface-tertiary ${className}`}>
+    <View
+      className={`items-center justify-center overflow-hidden bg-surface-tertiary ${className}`}
+    >
       {uri ? (
         <Image
           source={{ uri }}

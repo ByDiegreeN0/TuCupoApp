@@ -24,7 +24,9 @@ export function SelectorServicio({ valor, alElegir }: Props) {
       consulta={useServicios()}
       esqueleto={<EsqueletoTarjetas alto="h-22" />}
       estaVacio={(servicios) => servicios.length === 0}
-      vacio={<EstadoVacio iconos={[IconoServicios]} titulo={t.vacioTitulo} detalle={t.vacioCliente} />}
+      vacio={
+        <EstadoVacio iconos={[IconoServicios]} titulo={t.vacioTitulo} detalle={t.vacioCliente} />
+      }
     >
       {(servicios) => (
         <View className="gap-3" accessibilityRole="radiogroup" accessibilityLabel={t.titulo}>

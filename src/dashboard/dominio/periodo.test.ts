@@ -103,7 +103,10 @@ describe('completarSerie', () => {
   });
 
   it('en un día va de la primera a la última hora con citas, como mínimo de 8 a 17', () => {
-    const horas = completarSerie([{ ...punto, posicion: 19 }], { tipo: 'DIA', ancla: '2027-02-10' });
+    const horas = completarSerie([{ ...punto, posicion: 19 }], {
+      tipo: 'DIA',
+      ancla: '2027-02-10',
+    });
     expect(horas[0]?.posicion).toBe(8);
     expect(horas.at(-1)?.posicion).toBe(19);
   });

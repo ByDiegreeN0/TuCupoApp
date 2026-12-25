@@ -16,8 +16,7 @@ export const PREGUNTAS: PreguntaFrecuente[] = [
   {
     id: 'pregunta-3',
     pregunta: '¿Cómo cambio la fecha de mi cita?',
-    respuesta:
-      'Cancela la cita y agenda una nueva, o llámanos y la movemos por ti.',
+    respuesta: 'Cancela la cita y agenda una nueva, o llámanos y la movemos por ti.',
   },
   {
     id: 'pregunta-4',

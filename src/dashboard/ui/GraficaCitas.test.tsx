@@ -23,7 +23,8 @@ async function dibujar() {
 
 it('se dibuja aunque haya horas sin citas', async () => {
   await dibujar();
-  expect(screen.getByText('12')).toBeTruthy();
+  // El dibujo se oculta al lector de pantalla: lo reemplaza el control ajustable.
+  expect(screen.getByText('12', { includeHiddenElements: true })).toBeTruthy();
 });
 
 it('con el lector de pantalla se recorre punto por punto', async () => {

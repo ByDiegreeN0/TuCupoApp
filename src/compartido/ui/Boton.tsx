@@ -59,11 +59,22 @@ export function Boton({
       className={className}
     >
       {cargando ? (
-        <Spinner size="sm" color={color} accessibilityLabel={textos.comunes.cargando} />
+        <Spinner
+          size="sm"
+          color={color}
+          accessibilityLabel={textos.comunes.cargando}
+          // Sigue girando. Sin esto, su salida animada deja el botón vacío en pantalla al desmontarse.
+          animation="disabled"
+        />
       ) : (
         icono && <Icono icono={icono} tono={tono} />
       )}
-      <Button.Label className={`font-semibold ${CLASES_TEXTO[tono]}`} maxFontSizeMultiplier={1.4}>
+      <Button.Label
+        className={`shrink font-semibold ${CLASES_TEXTO[tono]}`}
+        maxFontSizeMultiplier={1.4}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+      >
         {texto}
       </Button.Label>
     </Button>

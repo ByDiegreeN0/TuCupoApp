@@ -50,7 +50,10 @@ export function ExitoReserva({ cita, alVer, alSalir }: Props) {
           </Texto>
         </Animated.View>
       </View>
-      <Animated.View entering={FadeIn.duration(DURACION.lenta).delay(DURACION.lenta * 2)} className="gap-2">
+      <Animated.View
+        entering={FadeIn.duration(DURACION.lenta).delay(DURACION.lenta * 2)}
+        className="gap-2"
+      >
         <Boton texto={t.verCita} onPress={alVer} />
         <Boton texto={t.irInicio} variante="ghost" onPress={alSalir} />
       </Animated.View>

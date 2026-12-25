@@ -1,4 +1,11 @@
-import { claveNueva, correo, enmascararFecha, fechaOpcional, fechaVisible, telefono } from './validaciones';
+import {
+  claveNueva,
+  correo,
+  enmascararFecha,
+  fechaOpcional,
+  fechaVisible,
+  telefono,
+} from './validaciones';
 
 const valida = (esquema: { safeParse: (valor: unknown) => { success: boolean } }, valor: string) =>
   esquema.safeParse(valor).success;

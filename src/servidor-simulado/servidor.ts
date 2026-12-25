@@ -4,7 +4,7 @@
  * Recibe el token en cada llamada, valida permisos y aplica las reglas del
  * negocio, igual que lo hará el backend real. Los datos viven en memoria: se
  * conservan mientras la app esté abierta y vuelven a la semilla al reiniciarla.
- * Al conectar el backend se borra esta carpeta (ver docs/CONECTAR_BACKEND.md).
+ * Con EXPO_PUBLIC_DATA_SOURCE=api no se ejecuta (ver docs/CONECTAR_BACKEND.md).
  */
 import { tieneAlguno, tienePermiso, type Permiso } from '@/autenticacion/dominio/permisos';
 import type {
@@ -83,7 +83,8 @@ export function crearServidor(opciones: Opciones = {}) {
   const tokensCerrados = new Set<string>();
 
   function autenticar(token: Token): Cuenta {
-    const id = token && !tokensCerrados.has(token) ? /^simulado\.(.+)\.\d+$/.exec(token)?.[1] : null;
+    const id =
+      token && !tokensCerrados.has(token) ? /^simulado\.(.+)\.\d+$/.exec(token)?.[1] : null;
     const cuenta = cuentas.find((candidata) => candidata.id === id);
     if (!cuenta) throw new ErrorApp('NO_AUTENTICADO');
     return cuenta;
@@ -112,7 +113,14 @@ export function crearServidor(opciones: Opciones = {}) {
     return { datos, pagina, porPagina: POR_PAGINA, total: lista.length };
   }
 
-  const describirAcceso = ({ id, nombre, correo, telefono, foto, rol }: Cuenta): RespuestaPermisos => ({
+  const describirAcceso = ({
+    id,
+    nombre,
+    correo,
+    telefono,
+    foto,
+    rol,
+  }: Cuenta): RespuestaPermisos => ({
     user: { id, nombre, correo, telefono, foto },
     roles: [rol],
     permissions: PERMISOS_POR_ROL[rol],
@@ -212,7 +220,8 @@ export function crearServidor(opciones: Opciones = {}) {
       registrar: (datos: DatosRegistro) =>
         enviar(() => {
           const correo = datos.correo.trim().toLowerCase();
-          if (cuentas.some((cuenta) => cuenta.correo === correo)) throw new ErrorApp('CORREO_EN_USO');
+          if (cuentas.some((cuenta) => cuenta.correo === correo))
+            throw new ErrorApp('CORREO_EN_USO');
           const cuenta: Cuenta = {
             id: nuevoId('cliente'),
             rol: 'CLIENTE',
@@ -249,7 +258,8 @@ export function crearServidor(opciones: Opciones = {}) {
         enviar(() => {
           const cuenta = autorizar(token, 'services.read');
           const servicio = buscar(servicios, id);
-          if (!servicio.activo && !puede(cuenta, 'services.write')) throw new ErrorApp('NO_ENCONTRADO');
+          if (!servicio.activo && !puede(cuenta, 'services.write'))
+            throw new ErrorApp('NO_ENCONTRADO');
           return servicio;
         }),
 

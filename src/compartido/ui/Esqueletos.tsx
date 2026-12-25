@@ -6,7 +6,13 @@ export function Hueso({ className = '' }: { className?: string }) {
   return <Skeleton variant="pulse" className={`rounded-3xl bg-surface-secondary ${className}`} />;
 }
 
-export function EsqueletoTarjetas({ cantidad = 4, alto = 'h-24' }: { cantidad?: number; alto?: string }) {
+export function EsqueletoTarjetas({
+  cantidad = 4,
+  alto = 'h-24',
+}: {
+  cantidad?: number;
+  alto?: string;
+}) {
   return (
     <View className="gap-3">
       {Array.from({ length: cantidad }, (_, indice) => (

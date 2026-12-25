@@ -48,7 +48,6 @@ export function PantallaIniciarSesion() {
           keyboardType="email-address"
           autoCapitalize="none"
           autoComplete="email"
-          returnKeyType="next"
         />
         <CampoTexto
           control={control}

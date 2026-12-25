@@ -50,7 +50,10 @@ export function SelectorDia({ valor, alElegir }: Props) {
   const estaElMes = valor !== undefined && primerDiaDelMes(valor) === mes;
 
   return (
-    <EstadoConsulta consulta={useHorario()} esqueleto={<EsqueletoTarjetas cantidad={1} alto="h-96" />}>
+    <EstadoConsulta
+      consulta={useHorario()}
+      esqueleto={<EsqueletoTarjetas cantidad={1} alto="h-96" />}
+    >
       {(horario) => (
         <Tarjeta>
           <View className="flex-row items-center justify-between pb-3">

@@ -116,7 +116,7 @@ export const textos = {
       sinHorasDetalle: 'Prueba con otro día.',
       cambiarDia: 'Cambiar día',
       exitoTitulo: 'Cita confirmada',
-      exitoDetalle: (dia: string, hora: string) => `Te esperamos ${dia} a las ${hora}.`,
+      exitoDetalle: (dia: string, hora: string) => `Te esperamos ${dia} a las ${hora}`,
       verCita: 'Ver mi cita',
       irInicio: 'Ir al inicio',
     },
@@ -161,7 +161,12 @@ export const textos = {
       hecho: 'Cita actualizada',
       cerrada: 'Esta cita ya no se puede editar',
     },
-    filtros: { todas: 'Todas', PENDIENTE: 'Pendientes', COMPLETADA: 'Completadas', CANCELADA: 'Canceladas' },
+    filtros: {
+      todas: 'Todas',
+      PENDIENTE: 'Pendientes',
+      COMPLETADA: 'Completadas',
+      CANCELADA: 'Canceladas',
+    },
     sinCitas: 'No hay citas para mostrar',
     calendario: { mesAnterior: 'Mes anterior', mesSiguiente: 'Mes siguiente' },
   },
@@ -209,7 +214,8 @@ export const textos = {
     guardado: 'Servicio actualizado',
     eliminar: 'Eliminar servicio',
     eliminarTitulo: '¿Eliminar este servicio?',
-    eliminarDetalle: 'Si ya tiene citas, se desactivará en lugar de borrarse para conservar el historial.',
+    eliminarDetalle:
+      'Si ya tiene citas, se desactivará en lugar de borrarse para conservar el historial.',
     eliminarConfirmar: 'Sí, eliminar',
     conservar: 'Conservar',
     eliminado: 'Servicio eliminado',
@@ -229,7 +235,11 @@ export const textos = {
     canceladas: 'Canceladas',
     grafica: { DIA: 'Citas por hora', MES: 'Citas por día', ANIO: 'Citas por mes' },
     ayudaGrafica: 'Toca o desliza para ver el detalle',
-    detallePunto: ({ completadas, pendientes, canceladas }: Record<'completadas' | 'pendientes' | 'canceladas', number>) =>
+    detallePunto: ({
+      completadas,
+      pendientes,
+      canceladas,
+    }: Record<'completadas' | 'pendientes' | 'canceladas', number>) =>
       `${completadas} completadas, ${pendientes} pendientes, ${canceladas} canceladas`,
     lista: 'Citas del periodo',
     vacioTitulo: 'Sin citas en este periodo',

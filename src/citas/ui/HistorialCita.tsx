@@ -16,7 +16,9 @@ export function HistorialCita({ cambios }: { cambios: CambioCita[] }) {
       {recientes.map(({ fecha, accion, autor, detalle }, indice) => (
         <View key={`${fecha}-${accion}`} accessible className="flex-row gap-4">
           <View className="items-center pt-2">
-            <View className={`size-2.5 rounded-full ${indice === 0 ? 'bg-accent' : 'bg-field-border'}`} />
+            <View
+              className={`size-2.5 rounded-full ${indice === 0 ? 'bg-accent' : 'bg-field-border'}`}
+            />
             {indice < recientes.length - 1 && <View className="w-px flex-1 bg-separator" />}
           </View>
           <View className="flex-1 pb-5">

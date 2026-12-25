@@ -24,7 +24,11 @@ export function HoraGrande({ inicio, tamano, className = 'text-foreground' }: Pr
       <Texto variante="cifra" className={`${clases.hora} ${className}`} maxFontSizeMultiplier={1.2}>
         {hora}
       </Texto>
-      <Texto variante="cifra" className={`${clases.periodo} ${className}`} maxFontSizeMultiplier={1.2}>
+      <Texto
+        variante="cifra"
+        className={`${clases.periodo} ${className}`}
+        maxFontSizeMultiplier={1.2}
+      >
         {periodo}
       </Texto>
     </View>

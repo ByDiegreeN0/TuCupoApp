@@ -41,7 +41,11 @@ export function SelectorImagen({ valor, alCambiar, proporcion, etiqueta, redonda
         }`}
       >
         {valor ? (
-          <Image source={{ uri: valor }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
+          <Image
+            source={{ uri: valor }}
+            style={{ width: '100%', height: '100%' }}
+            contentFit="cover"
+          />
         ) : (
           <Icono icono={IconoCamara} tono="muted" tamano={32} />
         )}

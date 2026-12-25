@@ -10,7 +10,12 @@ import { EsqueletoTarjetas } from '@/compartido/ui/Esqueletos';
 import { EstadoConsulta } from '@/compartido/ui/EstadoConsulta';
 import { EstadoError } from '@/compartido/ui/EstadoError';
 import { EstadoVacio } from '@/compartido/ui/EstadoVacio';
-import { IconoCalendario, IconoCalendarioMas, IconoPendiente, IconoServicios } from '@/compartido/ui/iconos';
+import {
+  IconoCalendario,
+  IconoCalendarioMas,
+  IconoPendiente,
+  IconoServicios,
+} from '@/compartido/ui/iconos';
 import { ListaPaginada } from '@/compartido/ui/ListaPaginada';
 import { Pantalla } from '@/compartido/ui/Pantalla';
 import { Texto } from '@/compartido/ui/Texto';

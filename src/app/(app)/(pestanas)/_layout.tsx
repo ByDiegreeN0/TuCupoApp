@@ -17,7 +17,9 @@ const opciones = (title: string, icono: typeof IconoPanel) => ({
   title,
   // Sin esto iOS lee la posición en inglés ("tab, 1 of 4").
   tabBarAccessibilityLabel: title,
-  tabBarIcon: ({ focused }: { focused: boolean }) => <IconoPestana icono={icono} activa={focused} />,
+  tabBarIcon: ({ focused }: { focused: boolean }) => (
+    <IconoPestana icono={icono} activa={focused} />
+  ),
 });
 
 const { pestanas: t } = textos;

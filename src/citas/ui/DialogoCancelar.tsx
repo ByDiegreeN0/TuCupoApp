@@ -33,7 +33,13 @@ export function DialogoCancelar({ citaId, abierto, alCerrar }: Props) {
 
   return (
     <Dialogo abierto={abierto} alCerrar={alCerrar} titulo={t.titulo} detalle={t.detalle}>
-      <CampoTexto control={control} nombre="motivo" etiqueta={t.motivo} maxLength={200} returnKeyType="done" />
+      <CampoTexto
+        control={control}
+        nombre="motivo"
+        etiqueta={t.motivo}
+        maxLength={200}
+        returnKeyType="done"
+      />
       <View className="gap-2">
         <Boton
           texto={t.confirmar}

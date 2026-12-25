@@ -66,7 +66,9 @@ describe('clientes', () => {
 
     await tocar(citas.filtros.PENDIENTE);
     await waitFor(() =>
-      expect(screen.queryAllByLabelText(new RegExp(`, ${citas.estados.COMPLETADA}$`))).toHaveLength(0),
+      expect(screen.queryAllByLabelText(new RegExp(`, ${citas.estados.COMPLETADA}$`))).toHaveLength(
+        0,
+      ),
     );
     expect(
       (await screen.findAllByLabelText(new RegExp(`, ${citas.estados.PENDIENTE}$`))).length,

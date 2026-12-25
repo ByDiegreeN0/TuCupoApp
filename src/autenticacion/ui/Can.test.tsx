@@ -34,8 +34,6 @@ it('lo oculta mientras los permisos no han cargado', async () => {
 
 it('con varios permisos basta uno', async () => {
   conPermisos(['appointments.own.cancel']);
-  await render(
-    <Can permission={['appointments.write', 'appointments.own.cancel']}>{Secreto}</Can>,
-  );
+  await render(<Can permission={['appointments.write', 'appointments.own.cancel']}>{Secreto}</Can>);
   expect(screen.getByText('secreto')).toBeTruthy();
 });

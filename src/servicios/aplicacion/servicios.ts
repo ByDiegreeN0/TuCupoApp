@@ -27,9 +27,12 @@ export function useGuardarServicio(id?: string) {
   return useMutation({
     mutationFn: async (datos: DatosServicio) => {
       const { imagen } = datos;
-      const definitiva = imagen && esImagenLocal(imagen) ? await servicioImagenes.subir(imagen) : imagen;
+      const definitiva =
+        imagen && esImagenLocal(imagen) ? await servicioImagenes.subir(imagen) : imagen;
       const completos = { ...datos, imagen: definitiva };
-      return id ? repositorioServicios.actualizar(id, completos) : repositorioServicios.crear(completos);
+      return id
+        ? repositorioServicios.actualizar(id, completos)
+        : repositorioServicios.crear(completos);
     },
     onSuccess: () => consultas.invalidateQueries(),
   });

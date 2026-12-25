@@ -21,7 +21,10 @@ export function TarjetaServicio({ servicio, accion }: Props) {
   const { nombre, descripcion, imagen, duracion, precio, activo } = servicio;
   return (
     <View className="overflow-hidden rounded-3xl bg-surface">
-      <ImagenServicio uri={imagen} className={`aspect-[2/1] w-full ${activo ? '' : 'opacity-40'}`} />
+      <ImagenServicio
+        uri={imagen}
+        className={`aspect-[2/1] w-full ${activo ? '' : 'opacity-40'}`}
+      />
       <View className="gap-3 p-5">
         <View>
           <View className="flex-row items-start justify-between gap-3">

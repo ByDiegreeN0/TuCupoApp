@@ -24,7 +24,7 @@ src/
 │   ├── ui/                  Componentes base
 │   ├── utilidades/          Fechas, moneda, texto
 │   └── pruebas/             Apoyo para Jest
-├── servidor-simulado/       Backend de mentira. Se borra al conectar el real.
+├── servidor-simulado/       Backend de mentira. Con el real deja de ejecutarse.
 └── global.css               Tokens de marca: colores, tipografía, radios
 ```
 
@@ -62,13 +62,13 @@ Las rutas se declaran una sola vez y se protegen con `Protected`. Las pestañas 
 
 ## Estado
 
-| Tipo | Dónde vive |
+| Qué | Dónde vive |
 | --- | --- |
 | Datos del servidor | TanStack Query |
 | Sesión, usuario y permisos | Zustand (`autenticacion/aplicacion/sesion.ts`) |
 | Token | `expo-secure-store` |
 | Formularios | React Hook Form + Zod |
-| Estado de una pantalla | `useState` |
+| Estado de una pantalla | `useState` o `useReducer` |
 
 ## Crear un módulo nuevo
 

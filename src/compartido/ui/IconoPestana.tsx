@@ -12,7 +12,10 @@ export function IconoPestana({ icono, activa }: { icono: LucideIcon; activa: boo
   return (
     <Animated.View
       className="h-8 items-center justify-center rounded-full"
-      style={[{ width: activa ? 56 : 32, backgroundColor: activa ? rojo : 'transparent' }, transicion]}
+      style={[
+        { width: activa ? 56 : 32, backgroundColor: activa ? rojo : 'transparent' },
+        transicion,
+      ]}
     >
       <Icono icono={icono} tono={activa ? 'accent-foreground' : 'muted'} tamano={22} />
     </Animated.View>

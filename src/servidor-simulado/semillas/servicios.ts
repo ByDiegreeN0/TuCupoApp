@@ -9,7 +9,8 @@ export const crearServicios = (): Servicio[] => [
   {
     id: 'servicio-1',
     nombre: 'Corte clásico',
-    descripcion: 'Corte a tijera o máquina, lavado y peinado. Incluye asesoría según tu tipo de rostro.',
+    descripcion:
+      'Corte a tijera o máquina, lavado y peinado. Incluye asesoría según tu tipo de rostro.',
     imagen: uri(require('@/assets/images/servicios/corte-clasico.png')),
     duracion: 45,
     precio: 35000,

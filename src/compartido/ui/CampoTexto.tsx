@@ -16,8 +16,10 @@ import { IconoOcultar, IconoVer } from './iconos';
 /** HeroUI deja el borde transparente en reposo; sobre negro el campo casi no se distingue. */
 export const BORDE_CAMPO = 'ios:outline-field-border android:border-field-border';
 
-interface Props<T extends FieldValues, Validado>
-  extends Omit<TextInputProps, 'value' | 'onChangeText' | 'onBlur' | 'className'> {
+interface Props<T extends FieldValues, Validado> extends Omit<
+  TextInputProps,
+  'value' | 'onChangeText' | 'onBlur' | 'className'
+> {
   control: Control<T, unknown, Validado>;
   nombre: FieldPath<T>;
   etiqueta: string;
@@ -47,7 +49,8 @@ export function CampoTexto<T extends FieldValues, Validado>({
   ...entrada
 }: Props<T, Validado>) {
   const [oculto, setOculto] = useState(secreto);
-  const decideLaPantalla = multiline || entrada.onSubmitEditing || entrada.returnKeyType;
+  const { returnKeyType = 'next', onSubmitEditing } = entrada;
+  const decideLaPantalla = multiline || onSubmitEditing || returnKeyType !== 'next';
   return (
     <Controller
       control={control}

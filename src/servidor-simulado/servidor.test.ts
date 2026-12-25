@@ -42,13 +42,22 @@ describe('autenticación', () => {
   it('no distingue mayúsculas en el correo y rechaza una clave equivocada', async () => {
     const { auth } = nuevoServidor();
     const { correo, clave } = CUENTAS_DE_PRUEBA.cliente;
-    expect(await codigoDe(auth.iniciarSesion({ correo: correo.toUpperCase(), clave }))).toBe('SIN_ERROR');
-    expect(await codigoDe(auth.iniciarSesion({ correo, clave: 'otra' }))).toBe('CREDENCIALES_INVALIDAS');
+    expect(await codigoDe(auth.iniciarSesion({ correo: correo.toUpperCase(), clave }))).toBe(
+      'SIN_ERROR',
+    );
+    expect(await codigoDe(auth.iniciarSesion({ correo, clave: 'otra' }))).toBe(
+      'CREDENCIALES_INVALIDAS',
+    );
   });
 
   it('registra como CLIENTE y no repite correos', async () => {
     const { auth } = nuevoServidor();
-    const datos = { nombre: 'Ana Ríos', correo: 'ana@correo.co', telefono: '3001234567', clave: 'secreta1' };
+    const datos = {
+      nombre: 'Ana Ríos',
+      correo: 'ana@correo.co',
+      telefono: '3001234567',
+      clave: 'secreta1',
+    };
     expect((await auth.registrar(datos)).roles).toEqual(['CLIENTE']);
     expect(await codigoDe(auth.registrar(datos))).toBe('CORREO_EN_USO');
   });
@@ -64,7 +73,11 @@ describe('autenticación', () => {
 describe('permisos en el servidor', () => {
   it('un cliente no puede usar lo que es de administración', async () => {
     const { servidor, cliente, servicio } = await preparar();
-    const rango = { desde: ahora.toISOString(), hasta: ahora.toISOString(), agrupacion: 'DIA' as const };
+    const rango = {
+      desde: ahora.toISOString(),
+      hasta: ahora.toISOString(),
+      agrupacion: 'DIA' as const,
+    };
     expect(await codigoDe(servidor.clientes.listar(cliente, {}))).toBe('SIN_PERMISO');
     expect(await codigoDe(servidor.dashboard.obtener(cliente, rango))).toBe('SIN_PERMISO');
     expect(await codigoDe(servidor.servicios.eliminar(cliente, servicio.id))).toBe('SIN_PERMISO');
@@ -98,15 +111,27 @@ describe('citas', () => {
     const inicio = combinarDiaHora(diaLibre, '10:00');
     expect(await servidor.citas.disponibilidad(cliente, consulta)).toContain(inicio);
 
-    const cita = await servidor.citas.crear(cliente, { servicioId: servicio.id, inicio, descripcion: 'Hola' });
-    expect(cita).toMatchObject({ estado: 'PENDIENTE', precio: servicio.precio, duracion: servicio.duracion });
+    const cita = await servidor.citas.crear(cliente, {
+      servicioId: servicio.id,
+      inicio,
+      descripcion: 'Hola',
+    });
+    expect(cita).toMatchObject({
+      estado: 'PENDIENTE',
+      precio: servicio.precio,
+      duracion: servicio.duracion,
+    });
     expect(cita.historial[0]?.accion).toBe('CREADA');
     expect(await servidor.citas.disponibilidad(cliente, consulta)).not.toContain(inicio);
   });
 
   it('rechaza dos reservas cruzadas', async () => {
     const { servidor, cliente, servicio, diaLibre } = await preparar();
-    const datos = { servicioId: servicio.id, inicio: combinarDiaHora(diaLibre, '10:00'), descripcion: '' };
+    const datos = {
+      servicioId: servicio.id,
+      inicio: combinarDiaHora(diaLibre, '10:00'),
+      descripcion: '',
+    };
     await servidor.citas.crear(cliente, datos);
     expect(await codigoDe(servidor.citas.crear(cliente, datos))).toBe('CONFLICTO_HORARIO');
   });
@@ -114,7 +139,11 @@ describe('citas', () => {
   it('conserva el precio de la reserva aunque suba el del servicio', async () => {
     const { servidor, admin, cliente, servicio, diaLibre } = await preparar();
     const inicio = combinarDiaHora(diaLibre, '10:00');
-    const cita = await servidor.citas.crear(cliente, { servicioId: servicio.id, inicio, descripcion: '' });
+    const cita = await servidor.citas.crear(cliente, {
+      servicioId: servicio.id,
+      inicio,
+      descripcion: '',
+    });
     const { id, ...datos } = servicio;
     await servidor.servicios.actualizar(admin, id, { ...datos, precio: servicio.precio + 10_000 });
     expect((await servidor.citas.obtener(cliente, cita.id)).precio).toBe(servicio.precio);
@@ -157,7 +186,9 @@ describe('citas', () => {
 describe('servicios', () => {
   it('desactiva un servicio con citas y borra uno sin citas', async () => {
     const { servidor, admin, cliente, servicio } = await preparar();
-    expect(await servidor.servicios.eliminar(admin, servicio.id)).toEqual({ resultado: 'DESACTIVADO' });
+    expect(await servidor.servicios.eliminar(admin, servicio.id)).toEqual({
+      resultado: 'DESACTIVADO',
+    });
     expect((await servidor.servicios.obtener(admin, servicio.id)).activo).toBe(false);
     const visibles = await servidor.servicios.listar(cliente, { incluirInactivos: true });
     expect(visibles.some(({ id }) => id === servicio.id)).toBe(false);
@@ -172,7 +203,11 @@ describe('servicios', () => {
     const { servidor, admin, cliente, servicio, diaLibre } = await preparar();
     await servidor.servicios.eliminar(admin, servicio.id);
     const inicio = combinarDiaHora(diaLibre, '10:00');
-    const reserva = servidor.citas.crear(cliente, { servicioId: servicio.id, inicio, descripcion: '' });
+    const reserva = servidor.citas.crear(cliente, {
+      servicioId: servicio.id,
+      inicio,
+      descripcion: '',
+    });
     expect(await codigoDe(reserva)).toBe('SERVICIO_INACTIVO');
   });
 });
@@ -183,7 +218,9 @@ describe('clientes y dashboard', () => {
     const pagina = await servidor.clientes.listar(admin, {});
     expect(pagina.total).toBeGreaterThan(pagina.datos.length - 1);
     const [primero] = pagina.datos;
-    const encontrados = await servidor.clientes.listar(admin, { busqueda: primero!.nombre.toUpperCase() });
+    const encontrados = await servidor.clientes.listar(admin, {
+      busqueda: primero!.nombre.toUpperCase(),
+    });
     expect(encontrados.datos.map(({ id }) => id)).toContain(primero!.id);
   });
 
@@ -191,17 +228,29 @@ describe('clientes y dashboard', () => {
     const { servidor, admin, cliente } = await preparar();
     const { user } = await servidor.auth.permisos(cliente);
     const detalle = await servidor.clientes.obtener(admin, user.id);
-    const completadas = await servidor.citas.listar(admin, { clienteId: user.id, estado: 'COMPLETADA' });
+    const completadas = await servidor.citas.listar(admin, {
+      clienteId: user.id,
+      estado: 'COMPLETADA',
+    });
     expect(detalle.totalVisitas).toBe(completadas.total);
     expect(detalle.ultimaVisita).toBe(completadas.datos[0]?.inicio);
   });
 
   it('los totales cuadran entre sí, con la serie y con la lista', async () => {
     const { servidor, admin } = await preparar();
-    const rango = { desde: combinarDiaHora('2026-12-01', '00:00'), hasta: combinarDiaHora('2027-01-01', '00:00') };
-    const { totales, serie } = await servidor.dashboard.obtener(admin, { ...rango, agrupacion: 'DIA' });
+    const rango = {
+      desde: combinarDiaHora('2026-12-01', '00:00'),
+      hasta: combinarDiaHora('2027-01-01', '00:00'),
+    };
+    const { totales, serie } = await servidor.dashboard.obtener(admin, {
+      ...rango,
+      agrupacion: 'DIA',
+    });
     const lista = await servidor.citas.listar(admin, rango);
-    const enSerie = serie.reduce((suma, p) => suma + p.completadas + p.pendientes + p.canceladas, 0);
+    const enSerie = serie.reduce(
+      (suma, p) => suma + p.completadas + p.pendientes + p.canceladas,
+      0,
+    );
     expect(totales.agendadas).toBe(totales.completadas + totales.pendientes + totales.canceladas);
     expect(totales.agendadas).toBe(lista.total);
     expect(totales.agendadas).toBe(enSerie);
@@ -237,6 +286,8 @@ it('la semilla respeta el horario y no tiene cruces', async () => {
   const activas = citas.filter(({ estado }) => estado !== 'CANCELADA');
   expect(activas.length).toBeGreaterThan(100);
   expect(citas.every((c) => estaDentroDelHorario(c.inicio, c.duracion, horario))).toBe(true);
-  const cruces = activas.filter((cita, i) => activas[i + 1] && intervalosSeCruzan(cita, activas[i + 1]!));
+  const cruces = activas.filter(
+    (cita, i) => activas[i + 1] && intervalosSeCruzan(cita, activas[i + 1]!),
+  );
   expect(cruces).toEqual([]);
 });

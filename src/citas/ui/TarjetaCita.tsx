@@ -30,7 +30,12 @@ export function TarjetaCita({ cita, mostrarCliente = false, ocultarDia = false }
     <Pressable
       onPress={() => router.push(rutas.cita(id))}
       accessibilityRole="button"
-      accessibilityLabel={[titulo, ...detalles, formatoHora(inicio), textos.citas.estados[estado]].join(', ')}
+      accessibilityLabel={[
+        titulo,
+        ...detalles,
+        formatoHora(inicio),
+        textos.citas.estados[estado],
+      ].join(', ')}
       className="flex-row items-center gap-4 rounded-3xl bg-surface p-4 active:bg-surface-tertiary"
     >
       <View className="w-24">

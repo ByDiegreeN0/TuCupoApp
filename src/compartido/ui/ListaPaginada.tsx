@@ -22,8 +22,16 @@ interface Props<T> {
 }
 
 /** Lista que pide más al llegar al final, con los cuatro estados y deslizar para actualizar. */
-export function ListaPaginada<T>({ consulta, clave, dibujar, vacio, encabezado, alRefrescar }: Props<T>) {
-  const { data, hasNextPage, isFetchingNextPage, isPlaceholderData, fetchNextPage, refetch } = consulta;
+export function ListaPaginada<T>({
+  consulta,
+  clave,
+  dibujar,
+  vacio,
+  encabezado,
+  alRefrescar,
+}: Props<T>) {
+  const { data, hasNextPage, isFetchingNextPage, isPlaceholderData, fetchNextPage, refetch } =
+    consulta;
   const [refrescando, setRefrescando] = useState(false);
   const [acento, superficie] = useThemeColor(['accent-foreground', 'surface-tertiary']);
 

@@ -121,7 +121,11 @@ function Acciones({ citaId }: { citaId: string }) {
               className="flex-1"
               onPress={() => router.push(rutas.editarCita(citaId))}
             />
-            <Boton texto={t.cambiarEstado} className="flex-1" onPress={() => setAbierto('estado')} />
+            <Boton
+              texto={t.cambiarEstado}
+              className="flex-1"
+              onPress={() => setAbierto('estado')}
+            />
           </View>
           <DialogoEstado
             citaId={citaId}

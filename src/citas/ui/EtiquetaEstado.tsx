@@ -12,7 +12,10 @@ import { Texto } from '@/compartido/ui/Texto';
 import type { EstadoCita } from '../dominio/cita';
 
 /** Cada estado se distingue por ícono y texto, además del color. */
-export const ASPECTO_ESTADO: Record<EstadoCita, { icono: LucideIcon; tono: ThemeColor; clase: string }> = {
+export const ASPECTO_ESTADO: Record<
+  EstadoCita,
+  { icono: LucideIcon; tono: ThemeColor; clase: string }
+> = {
   PENDIENTE: { icono: IconoPendiente, tono: 'warning', clase: 'text-warning' },
   COMPLETADA: { icono: IconoCompletada, tono: 'success', clase: 'text-success' },
   CANCELADA: { icono: IconoCancelada, tono: 'muted', clase: 'text-muted' },

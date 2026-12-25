@@ -33,7 +33,11 @@ export function PantallaPreguntas() {
           esqueleto={<EsqueletoTarjetas cantidad={6} alto="h-16" />}
           estaVacio={(preguntas) => preguntas.length === 0}
           vacio={
-            <EstadoVacio iconos={[IconoPreguntas]} titulo={t.vacioTitulo} detalle={t.vacioDetalle} />
+            <EstadoVacio
+              iconos={[IconoPreguntas]}
+              titulo={t.vacioTitulo}
+              detalle={t.vacioDetalle}
+            />
           }
         >
           {(preguntas) => <Lista preguntas={filtrarPreguntas(preguntas, busqueda)} />}

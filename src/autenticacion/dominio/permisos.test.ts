@@ -22,7 +22,9 @@ describe('tienePermiso', () => {
 
 describe('tieneAlguno', () => {
   it('basta con uno', () => {
-    expect(tieneAlguno(['appointments.own.read'], ['appointments.read', 'appointments.own.read'])).toBe(true);
+    expect(
+      tieneAlguno(['appointments.own.read'], ['appointments.read', 'appointments.own.read']),
+    ).toBe(true);
   });
 
   it('niega con la lista vacía o sin cargar', () => {

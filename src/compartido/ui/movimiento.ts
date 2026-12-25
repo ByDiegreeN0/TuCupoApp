@@ -1,4 +1,8 @@
-import { FadeInDown, useReducedMotion, type CSSTransitionProperties } from 'react-native-reanimated';
+import {
+  FadeInDown,
+  useReducedMotion,
+  type CSSTransitionProperties,
+} from 'react-native-reanimated';
 
 /** Duraciones de la app, en milisegundos. Todo lo que responde a un toque dura de 200 a 300. */
 export const DURACION = { rapida: 200, media: 250, lenta: 300 } as const;

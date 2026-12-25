@@ -33,7 +33,12 @@ export function DialogoEstado({ citaId, abierto, alCerrar, alCancelarCita }: Pro
   return (
     <Dialogo abierto={abierto} alCerrar={alCerrar} titulo={t.titulo} detalle={t.detalle}>
       <View className="gap-2">
-        <Boton texto={t.completar} icono={IconoCompletada} cargando={isPending} onPress={completar} />
+        <Boton
+          texto={t.completar}
+          icono={IconoCompletada}
+          cargando={isPending}
+          onPress={completar}
+        />
         <Boton
           texto={t.cancelar}
           icono={IconoCancelada}

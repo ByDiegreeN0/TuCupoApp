@@ -17,12 +17,7 @@ import { Texto } from '@/compartido/ui/Texto';
 import { useAvisos } from '@/compartido/ui/useAvisos';
 
 import { useGuardarServicio } from '../aplicacion/servicios';
-import {
-  DURACIONES,
-  enmascararPrecio,
-  esquemaServicio,
-  precioVisible,
-} from '../dominio/esquema';
+import { DURACIONES, enmascararPrecio, esquemaServicio, precioVisible } from '../dominio/esquema';
 import type { Servicio } from '../dominio/servicio';
 import { EliminarServicio } from './EliminarServicio';
 

@@ -92,11 +92,7 @@ function FormularioPerfil({ perfil }: { perfil: Perfil }) {
           {t.ayudaCorreo}
         </Texto>
       </Tarjeta>
-      <Boton
-        texto={textos.comunes.guardar}
-        cargando={isPending}
-        onPress={() => void guardar()}
-      />
+      <Boton texto={textos.comunes.guardar} cargando={isPending} onPress={() => void guardar()} />
     </Formulario>
   );
 }

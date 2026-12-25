@@ -26,7 +26,9 @@ export function PantallaCuenta() {
   const [saliendo, setSaliendo] = useState(false);
   return (
     <Pantalla titulo={t.titulo}>
-      <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 12, gap: 16, paddingBottom: 40 }}>
+      <ScrollView
+        contentContainerStyle={{ padding: 20, paddingTop: 12, gap: 16, paddingBottom: 40 }}
+      >
         <EstadoConsulta
           consulta={usePerfil()}
           esqueleto={<EsqueletoTarjetas cantidad={1} alto="h-80" />}
@@ -88,7 +90,12 @@ function DialogoSalir({ abierto, alCerrar }: { abierto: boolean; alCerrar: () =>
     void cerrarSesion();
   };
   return (
-    <Dialogo abierto={abierto} alCerrar={alCerrar} titulo={t.cerrarTitulo} detalle={t.cerrarDetalle}>
+    <Dialogo
+      abierto={abierto}
+      alCerrar={alCerrar}
+      titulo={t.cerrarTitulo}
+      detalle={t.cerrarDetalle}
+    >
       <View className="gap-2">
         <Boton texto={t.cerrarSesion} variante="danger-soft" cargando={cerrando} onPress={salir} />
         <Boton texto={t.seguir} variante="ghost" deshabilitado={cerrando} onPress={alCerrar} />

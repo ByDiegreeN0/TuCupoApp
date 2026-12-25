@@ -39,7 +39,12 @@ describe('como cliente', () => {
     await abrir('/', 'cliente');
     await waitFor(() => expect(ruta()).toBe('/inicio'));
     const { pestanas } = textos;
-    for (const nombre of [pestanas.inicio, pestanas.servicios, pestanas.preguntas, pestanas.cuenta]) {
+    for (const nombre of [
+      pestanas.inicio,
+      pestanas.servicios,
+      pestanas.preguntas,
+      pestanas.cuenta,
+    ]) {
       expect(screen.getByLabelText(nombre)).toBeTruthy();
     }
     expect(screen.queryByLabelText(pestanas.panel)).toBeNull();
