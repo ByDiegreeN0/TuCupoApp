@@ -102,9 +102,10 @@ export function partesHora(instante: string | Date): { hora: string; periodo: st
   return { hora, periodo: resto.join(' ') };
 }
 
+/** "Sábado 5 de diciembre". */
 export function formatoDiaLargo(dia: ClaveDia): string {
   const { mes, numero } = partes(dia);
-  return `${DIAS[diaSemana(dia)]} ${numero} de ${MESES[mes - 1]}`;
+  return mayuscula(`${DIAS[diaSemana(dia)]} ${numero} de ${MESES[mes - 1]}`);
 }
 
 export function formatoDiaCorto(dia: ClaveDia): string {
@@ -132,7 +133,7 @@ export function formatoDiaRelativo(dia: ClaveDia, ahora: Date): string {
   if (dia === sumarDias(hoy, 1)) return 'Mañana';
   if (dia === sumarDias(hoy, -1)) return 'Ayer';
   const mismoAnio = partes(dia).anio === partes(hoy).anio;
-  return mayuscula(formatoDiaLargo(dia)) + (mismoAnio ? '' : ` de ${partes(dia).anio}`);
+  return formatoDiaLargo(dia) + (mismoAnio ? '' : ` de ${partes(dia).anio}`);
 }
 
 export function formatoDuracion(minutos: number): string {

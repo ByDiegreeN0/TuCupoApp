@@ -6,6 +6,12 @@ jest.mock('react-native-keyboard-controller', () =>
   jest.requireActual('react-native-keyboard-controller/jest'),
 );
 
+// En Jest no existe el hilo de animaciones al que los gestos se conectan.
+jest.mock('react-native-worklets', () => ({
+  ...jest.requireActual('react-native-worklets'),
+  getUIRuntimeHolder: () => ({}),
+}));
+
 jest.mock('expo-secure-store', () => {
   const guardado = new Map<string, string>();
   return {

@@ -12,6 +12,9 @@ const flotar = {
   to: { transform: [{ translateY: -7 }] },
 };
 
+/** Par, para terminar donde empezó. Dura menos de 5 s: más tiempo exigiría un botón de pausa. */
+const VAIVENES = 4;
+
 const POSICIONES = [
   { clase: 'size-14 -mr-3 mt-7', fondo: 'bg-surface-tertiary', giro: '-10deg', tamano: 24 },
   { clase: 'size-20 z-10', fondo: 'bg-accent', giro: '0deg', tamano: 36 },
@@ -39,9 +42,9 @@ export function EstadoVacio({ iconos, titulo, detalle, accion }: Props) {
             style={
               !reducido && {
                 animationName: flotar,
-                animationDuration: 1600,
-                animationDelay: indice * 260,
-                animationIterationCount: 'infinite',
+                animationDuration: 1000,
+                animationDelay: indice * 200,
+                animationIterationCount: VAIVENES,
                 animationDirection: 'alternate',
                 animationTimingFunction: 'ease-in-out',
               }

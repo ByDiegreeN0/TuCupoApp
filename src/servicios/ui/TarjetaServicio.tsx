@@ -32,7 +32,7 @@ export function TarjetaServicio({ servicio, accion }: Props) {
               {formatoCOP(precio)}
             </Texto>
           </View>
-          <Texto className="mt-1 text-muted">{descripcion}</Texto>
+          {descripcion !== '' && <Texto className="mt-1 text-muted">{descripcion}</Texto>}
         </View>
         <View className="flex-row items-center justify-between gap-3">
           <View className="flex-row items-center gap-1.5">

@@ -64,7 +64,7 @@ describe('formatos en español', () => {
   });
 
   it('escribe días, meses y fechas', () => {
-    expect(formatoDiaLargo('2026-12-25')).toBe('viernes 25 de diciembre');
+    expect(formatoDiaLargo('2026-12-25')).toBe('Viernes 25 de diciembre');
     expect(formatoDiaCorto('2026-12-25')).toBe('vie 25 dic');
     expect(formatoMes('2026-12-25')).toBe('Diciembre de 2026');
     expect(formatoFecha('2026-01-05')).toBe('5 de enero de 2026');

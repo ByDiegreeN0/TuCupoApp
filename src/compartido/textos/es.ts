@@ -51,7 +51,7 @@ export const textos = {
     clave: 'Usa al menos 8 caracteres, con letras y números',
     claveDistinta: 'Las contraseñas no coinciden',
     fecha: 'Escribe la fecha como 25/12/1990',
-    precio: 'Escribe el precio en pesos, sin puntos',
+    precio: 'Escribe el precio en pesos',
     duracion: 'Elige una duración',
   },
 
@@ -156,6 +156,7 @@ export const textos = {
       servicio: 'Servicio',
       dia: 'Día',
       hora: 'Hora',
+      horaActual: (hora: string) => `Ahora está a las ${hora}`,
       avisoPrecio: 'Al cambiar el servicio se aplican su precio y duración actuales.',
       hecho: 'Cita actualizada',
       cerrada: 'Esta cita ya no se puede editar',
@@ -182,6 +183,8 @@ export const textos = {
     visitas: 'Visitas',
     ultimaVisita: 'Última visita',
     sinVisitas: 'Sin visitas',
+    sinNotas: 'Sin notas',
+    filtro: 'Filtrar por estado',
     historico: 'Historial de citas',
   },
 
@@ -215,15 +218,19 @@ export const textos = {
 
   dashboard: {
     titulo: 'Panel',
+    agruparPor: 'Ver por',
     periodos: { DIA: 'Día', MES: 'Mes', ANIO: 'Año' },
     anterior: 'Periodo anterior',
     siguiente: 'Periodo siguiente',
     actual: 'Ir al periodo actual',
-    agendadas: 'Agendadas',
+    agendadas: (cantidad: number) => (cantidad === 1 ? 'cita agendada' : 'citas agendadas'),
     completadas: 'Completadas',
     pendientes: 'Pendientes',
     canceladas: 'Canceladas',
     grafica: { DIA: 'Citas por hora', MES: 'Citas por día', ANIO: 'Citas por mes' },
+    ayudaGrafica: 'Toca o desliza para ver el detalle',
+    detallePunto: ({ completadas, pendientes, canceladas }: Record<'completadas' | 'pendientes' | 'canceladas', number>) =>
+      `${completadas} completadas, ${pendientes} pendientes, ${canceladas} canceladas`,
     lista: 'Citas del periodo',
     vacioTitulo: 'Sin citas en este periodo',
     vacioDetalle: 'Muévete a otra fecha para ver más.',

@@ -11,7 +11,7 @@ import { IconoCamara } from './iconos';
 interface Props {
   valor: string | null;
   alCambiar: (uri: string | null) => void;
-  /** Proporción del recorte: [4, 3] para servicios, [1, 1] para personas. */
+  /** Proporción del recorte: [2, 1] para servicios, [1, 1] para personas. */
   proporcion: [number, number];
   etiqueta: string;
   redonda?: boolean;
@@ -37,7 +37,7 @@ export function SelectorImagen({ valor, alCambiar, proporcion, etiqueta, redonda
         accessibilityRole="button"
         accessibilityLabel={`${etiqueta}. ${textos.comunes.elegirFoto}`}
         className={`items-center justify-center overflow-hidden bg-surface-secondary active:opacity-80 ${
-          redonda ? 'size-28 rounded-full' : 'aspect-[3/2] w-full rounded-3xl'
+          redonda ? 'size-28 rounded-full' : 'aspect-[2/1] w-full rounded-3xl'
         }`}
       >
         {valor ? (

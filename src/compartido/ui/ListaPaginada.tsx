@@ -23,7 +23,7 @@ interface Props<T> {
 
 /** Lista que pide más al llegar al final, con los cuatro estados y deslizar para actualizar. */
 export function ListaPaginada<T>({ consulta, clave, dibujar, vacio, encabezado, alRefrescar }: Props<T>) {
-  const { data, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } = consulta;
+  const { data, hasNextPage, isFetchingNextPage, isPlaceholderData, fetchNextPage, refetch } = consulta;
   const [refrescando, setRefrescando] = useState(false);
   const [acento, superficie] = useThemeColor(['accent-foreground', 'surface-tertiary']);
 
@@ -37,7 +37,13 @@ export function ListaPaginada<T>({ consulta, clave, dibujar, vacio, encabezado, 
     <FlatList
       data={data?.elementos ?? []}
       keyExtractor={clave}
-      renderItem={({ item, index }) => <Aparecer indice={index}>{dibujar(item)}</Aparecer>}
+      extraData={isPlaceholderData}
+      renderItem={({ item, index }) => (
+        <Aparecer indice={index}>
+          {/* Atenuada mientras llega el resultado del nuevo filtro. */}
+          <View className={isPlaceholderData ? 'opacity-40' : undefined}>{dibujar(item)}</View>
+        </Aparecer>
+      )}
       contentContainerStyle={{ padding: 20, paddingTop: 12, gap: 12, flexGrow: 1 }}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"

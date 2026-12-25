@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { View } from 'react-native';
 
 import { textos } from '@/compartido/textos/es';
-import { claveDia } from '@/compartido/utilidades/fechas';
+import { claveDia, formatoHora } from '@/compartido/utilidades/fechas';
 import { BarraAcciones } from '@/compartido/ui/BarraAcciones';
 import { Boton } from '@/compartido/ui/Boton';
 import { CampoTexto } from '@/compartido/ui/CampoTexto';
@@ -17,7 +17,7 @@ import { Pantalla, useVolver } from '@/compartido/ui/Pantalla';
 import { Texto } from '@/compartido/ui/Texto';
 import { useAvisos } from '@/compartido/ui/useAvisos';
 import { ErrorApp } from '@/compartido/dominio/errores';
-import { useServicios } from '@/servicios';
+import { useServicios, type Servicio } from '@/servicios';
 
 import { useEditarCita } from '../aplicacion/acciones';
 import { useCita } from '../aplicacion/consultas';
@@ -81,13 +81,14 @@ function FormularioCita({ cita }: { cita: CitaConDetalle }) {
 
   return (
     <>
-      <Formulario>
+      <Formulario conBarra>
         <Seccion titulo={t.servicio}>
           <EstadoConsulta consulta={useServicios()} esqueleto={<View className="h-12" />}>
             {(servicios) => (
               <Opciones
                 etiqueta={t.servicio}
-                opciones={servicios.map(({ id, nombre }) => ({ valor: id, texto: nombre }))}
+                alBorde
+                opciones={opcionesServicio(cita, servicios)}
                 valor={servicioId ?? ''}
                 alCambiar={(elegido) => enviar({ tipo: 'SERVICIO', servicioId: elegido })}
               />
@@ -99,6 +100,9 @@ function FormularioCita({ cita }: { cita: CitaConDetalle }) {
           <SelectorDia valor={dia} alElegir={(elegido) => enviar({ tipo: 'DIA', dia: elegido })} />
         </Seccion>
         <Seccion titulo={t.hora}>
+          {inicio === cita.inicio && (
+            <Texto className="text-muted">{t.horaActual(formatoHora(inicio))}</Texto>
+          )}
           <SelectorHora
             dia={dia}
             servicioId={servicioId}
@@ -125,6 +129,12 @@ function FormularioCita({ cita }: { cita: CitaConDetalle }) {
       </BarraAcciones>
     </>
   );
+}
+
+/** El servicio de la cita va primero, para que se vea de entrada, y aparece aunque ya esté inactivo. */
+function opcionesServicio({ servicio }: CitaConDetalle, activos: Servicio[]) {
+  const otros = activos.filter(({ id }) => id !== servicio.id);
+  return [servicio, ...otros].map(({ id, nombre }) => ({ valor: id, texto: nombre }));
 }
 
 function Seccion({ titulo, children }: { titulo: string; children: React.ReactNode }) {

@@ -10,8 +10,8 @@ Bitácora viva: qué está hecho, qué falta y por qué se decidió cada cosa. S
 | 1 | Proyecto base, tema, utilidades compartidas, servidor simulado y documentación inicial | Hecha |
 | 2 | Autenticación, permisos, rutas y pestañas protegidas | Hecha |
 | 3 | Pantallas de cliente | Hecha |
-| 4 | Pantallas de administración | En curso |
-| 5 | Animaciones, accesibilidad y revisión final | Pendiente |
+| 4 | Pantallas de administración | Hecha |
+| 5 | Animaciones, accesibilidad y revisión final | En curso |
 
 Cada fase se cierra con chequeo de tipos, lint, pruebas, arranque de la app en el emulador Android y un commit local.
 
@@ -51,7 +51,8 @@ Elegí la opción más simple y reversible en cada caso. Confírmalas o cámbial
 - Prueba mínima de HeroUI Native + Uniwind en Expo Go 58.0.7 sobre el emulador Android.
 - Inicio de sesión, registro, selector de usuario de desarrollo y rutas protegidas por permiso.
 - Cliente: inicio, agendar en cinco pasos, detalle y cancelación, servicios, preguntas frecuentes y cuenta. Recorrido a mano en el emulador, incluidos el estado vacío y la falla de red.
+- Administración: panel por día, mes y año con gráfica, clientes (solo lectura), detalle y edición de citas, cambio de estado y servicios con imagen. Recorrido a mano en el emulador.
 
 ## Pendiente
 
-- Fases 4 y 5.
+- Fase 5.

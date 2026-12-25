@@ -1,6 +1,14 @@
 import { combinarDiaHora } from '@/compartido/utilidades/fechas';
 
-import { completarSerie, consultaDePeriodo, moverPeriodo, tituloPeriodo } from './periodo';
+import {
+  completarSerie,
+  consultaDePeriodo,
+  contieneHoy,
+  etiquetaEje,
+  etiquetaPunto,
+  moverPeriodo,
+  tituloPeriodo,
+} from './periodo';
 
 const inicioDe = (dia: string) => combinarDiaHora(dia, '00:00');
 
@@ -50,6 +58,37 @@ it('titula cada periodo', () => {
   expect(tituloPeriodo({ tipo: 'DIA', ancla: '2026-12-25' }, ahora)).toBe('Hoy');
   expect(tituloPeriodo({ tipo: 'MES', ancla: '2026-12-25' }, ahora)).toBe('Diciembre de 2026');
   expect(tituloPeriodo({ tipo: 'ANIO', ancla: '2026-12-25' }, ahora)).toBe('2026');
+});
+
+it('sabe si el periodo incluye el día de hoy', () => {
+  const ahora = new Date('2026-12-25T15:00:00.000Z');
+  expect(contieneHoy({ tipo: 'DIA', ancla: '2026-12-25' }, ahora)).toBe(true);
+  expect(contieneHoy({ tipo: 'DIA', ancla: '2026-12-24' }, ahora)).toBe(false);
+  expect(contieneHoy({ tipo: 'MES', ancla: '2026-12-01' }, ahora)).toBe(true);
+  expect(contieneHoy({ tipo: 'MES', ancla: '2027-01-01' }, ahora)).toBe(false);
+  expect(contieneHoy({ tipo: 'ANIO', ancla: '2026-01-01' }, ahora)).toBe(true);
+});
+
+it('nombra completo cada punto de la gráfica', () => {
+  expect(etiquetaPunto(14, { tipo: 'DIA', ancla: '2026-12-25' })).toBe('2:00 p. m.');
+  expect(etiquetaPunto(5, { tipo: 'MES', ancla: '2026-12-25' })).toBe('Sábado 5 de diciembre');
+  expect(etiquetaPunto(3, { tipo: 'ANIO', ancla: '2026-12-25' })).toBe('Marzo de 2026');
+});
+
+describe('etiquetaEje', () => {
+  const eje = (tipo: 'DIA' | 'MES' | 'ANIO', cantidad: number, desde = 1) =>
+    Array.from({ length: cantidad }, (_, indice) =>
+      etiquetaEje(desde + indice, { tipo, ancla: '2026-12-25' }),
+    );
+
+  it('en un mes marca un día por semana para que no se encimen', () => {
+    expect(eje('MES', 31).filter(Boolean)).toEqual(['1', '8', '15', '22', '29']);
+  });
+
+  it('en un día usa horas de doce, y en un año el mes corto', () => {
+    expect(eje('DIA', 6, 8)).toEqual(['8', '9', '10', '11', '12', '1']);
+    expect(eje('ANIO', 3)).toEqual(['ene', 'feb', 'mar']);
+  });
 });
 
 describe('completarSerie', () => {
