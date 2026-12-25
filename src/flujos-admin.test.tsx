@@ -95,6 +95,19 @@ describe('citas', () => {
     expect(screen.queryByLabelText(citas.detalle.cancelar)).toBeNull();
   });
 
+  it('cancela la cita de un cliente, con confirmación y motivo', async () => {
+    await abrirPendiente();
+    await tocar(citas.detalle.cancelar);
+    expect(await screen.findByText(citas.cancelacion.titulo)).toBeTruthy();
+    expect(screen.queryAllByText(citas.estados.CANCELADA)).toHaveLength(0);
+
+    await escribir(citas.cancelacion.motivo, 'El cliente avisó que no viene');
+    await tocar(citas.cancelacion.confirmar);
+    expect((await screen.findAllByText(citas.estados.CANCELADA)).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText('El cliente avisó que no viene')).length).toBeGreaterThan(0);
+    await waitFor(() => expect(screen.queryByLabelText(citas.detalle.cambiarEstado)).toBeNull());
+  });
+
   it('edita la descripción de una cita pendiente', async () => {
     await abrirPendiente();
     await tocar(citas.detalle.editar);
