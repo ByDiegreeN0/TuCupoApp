@@ -7,7 +7,7 @@ App móvil (iOS y Android) para agendar citas en un negocio. Tiene dos tipos de 
 | Herramienta | Versión | Para qué |
 | --- | --- | --- |
 | [Node.js](https://nodejs.org) | **22.13 o superior** (se recomienda la LTS actual) | Ejecutar el proyecto. Revisa la tuya con `node -v`. |
-| [Expo Go](https://expo.dev/go) en el teléfono | La que corresponde a Expo SDK 58 | Abrir la app sin compilar nada. |
+| [Expo Go](https://expo.dev/go) en el teléfono | La que corresponde a Expo SDK 58. En iPhone pide iOS 16.4 o superior | Abrir la app sin compilar nada. |
 | Android Studio (opcional) | Reciente, con un emulador creado | Probar sin teléfono. |
 
 ## Instalar y ejecutar
@@ -25,10 +25,12 @@ App móvil (iOS y Android) para agendar citas en un negocio. Tiene dos tipos de 
    ```
 
 3. Ábrela:
-   - **En tu teléfono:** conéctalo a la misma red wifi que el computador y escanea el código QR (en Android desde Expo Go, en iPhone desde la cámara).
+   - **En tu teléfono:** conéctalo a la misma red que el computador (el computador puede ir por cable, si es el mismo router) y escanea el código QR (en Android desde Expo Go, en iPhone desde la cámara).
    - **En el emulador de Android:** presiona la tecla `a` en la terminal. La primera vez instala Expo Go solo.
 
-Si el teléfono no logra conectarse, inicia con `npx expo start --tunnel`.
+En iPhone, acepta el permiso de **red local** cuando Expo Go lo pida; sin él no encuentra el computador.
+
+Si el teléfono no logra conectarse, usa un túnel. Necesita una cuenta gratuita de [Expo](https://expo.dev/signup): entra una vez con `npx expo login` y luego inicia con `npx expo start --tunnel`.
 
 ## Usuarios de prueba
 
