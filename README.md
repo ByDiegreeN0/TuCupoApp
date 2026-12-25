@@ -1,56 +1,78 @@
-# Welcome to your Expo app 👋
+# Citas
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+App móvil (iOS y Android) para agendar citas en un negocio. Tiene dos tipos de usuario: **administrador** y **cliente**. Por ahora funciona con datos simulados, sin backend.
 
-## Get started
+## Qué necesitas
 
-1. Install dependencies
+| Herramienta | Versión | Para qué |
+| --- | --- | --- |
+| [Node.js](https://nodejs.org) | **22.13 o superior** (se recomienda la LTS actual) | Ejecutar el proyecto. Revisa la tuya con `node -v`. |
+| [Expo Go](https://expo.dev/go) en el teléfono | La que corresponde a Expo SDK 58 | Abrir la app sin compilar nada. |
+| Android Studio (opcional) | Reciente, con un emulador creado | Probar sin teléfono. |
+
+## Instalar y ejecutar
+
+1. Abre una terminal en la carpeta del proyecto e instala las dependencias:
 
    ```bash
    npm install
    ```
 
-2. Start the app
+2. Inicia la app:
 
    ```bash
-   npx expo start
+   npm start
    ```
 
-In the output, you'll find options to open the app in a
+3. Ábrela:
+   - **En tu teléfono:** conéctalo a la misma red wifi que el computador y escanea el código QR (en Android desde Expo Go, en iPhone desde la cámara).
+   - **En el emulador de Android:** presiona la tecla `a` en la terminal. La primera vez instala Expo Go solo.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+Si el teléfono no logra conectarse, inicia con `npx expo start --tunnel`.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Usuarios de prueba
 
-## Get a fresh project
+| Tipo | Correo | Contraseña |
+| --- | --- | --- |
+| Administrador | `admin@demo.co` | `Admin123` |
+| Cliente | `cliente@demo.co` | `Cliente123` |
 
-When you're ready, run:
+En desarrollo no hace falta escribirlos: la pantalla de inicio de sesión y la pestaña **Cuenta** tienen un panel de **Herramientas de desarrollo** para cambiar de usuario con un toque y para simular una falla de red.
 
-```bash
-npm run reset-project
-```
+Los cambios que hagas se conservan mientras la app esté abierta. Al recargarla, los datos de ejemplo vuelven a empezar.
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Comandos
 
-### Other setup steps
+| Comando | Qué hace |
+| --- | --- |
+| `npm start` | Inicia el servidor de desarrollo |
+| `npm run android` / `npm run ios` | Inicia y abre el emulador o simulador |
+| `npm run typecheck` | Revisa los tipos de TypeScript |
+| `npm run lint` | Revisa estilo y límites de arquitectura |
+| `npm test` | Ejecuta las pruebas |
+| `npm run format` | Da formato al código |
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Configuración
 
-## Learn more
+Copia `.env.example` como `.env` y reinicia con `npx expo start --clear`.
 
-To learn more about developing your project with Expo, look at the following resources:
+| Variable | Valores | Uso |
+| --- | --- | --- |
+| `EXPO_PUBLIC_DATA_SOURCE` | `mock` (por defecto) o `api` | De dónde salen los datos |
+| `EXPO_PUBLIC_API_URL` | URL | Dirección del backend, solo con `api` |
+| `EXPO_PUBLIC_MOCK_TASA_ERROR` | 0 a 1 | Probabilidad de que falle una petición simulada |
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Cambiar la marca
 
-## Join the community
+1. Nombre, lema y horario: `src/compartido/configuracion/negocio.ts`.
+2. Colores, tipografía y redondeo: `src/global.css`.
+3. Nombre bajo el ícono y color de arranque: `app.json`. Ícono: `assets/images/`.
 
-Join our community of developers creating universal apps.
+## Documentación
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- [Arquitectura](docs/ARQUITECTURA.md)
+- [Modelos y reglas de negocio](docs/MODELOS.md)
+- [Contrato de la API](docs/CONTRATO_API.md)
+- [Roles y permisos](docs/ROLES_Y_PERMISOS.md)
+- [Conectar el backend](docs/CONECTAR_BACKEND.md)
+- [Progreso y decisiones](docs/PROGRESO.md)

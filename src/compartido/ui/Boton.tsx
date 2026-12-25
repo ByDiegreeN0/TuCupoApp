@@ -1,0 +1,63 @@
+import { Button, type ButtonRootProps } from 'heroui-native/button';
+import { Spinner } from 'heroui-native/spinner';
+import type { LucideIcon } from 'lucide-react-native';
+
+import { textos } from '@/compartido/textos/es';
+
+import { Icono } from './Icono';
+
+const TONOS = {
+  primary: 'accent-foreground',
+  secondary: 'foreground',
+  outline: 'foreground',
+  ghost: 'foreground',
+  'danger-soft': 'danger',
+} as const;
+
+interface Props {
+  texto: string;
+  onPress: () => void;
+  icono?: LucideIcon;
+  variante?: keyof typeof TONOS;
+  tamano?: Extract<ButtonRootProps['size'], 'md' | 'lg'>;
+  cargando?: boolean;
+  deshabilitado?: boolean;
+  /** Cuando el texto no basta fuera de contexto, por ejemplo "Agendar" en cada tarjeta. */
+  etiqueta?: string;
+  className?: string;
+}
+
+/** Botón de la app: siempre de 48 px o más, con estado de carga incluido. */
+export function Boton({
+  texto,
+  onPress,
+  icono,
+  variante = 'primary',
+  tamano = 'lg',
+  cargando = false,
+  deshabilitado = false,
+  etiqueta,
+  className,
+}: Props) {
+  const tono = TONOS[variante];
+  return (
+    <Button
+      variant={variante}
+      size={tamano}
+      onPress={onPress}
+      isDisabled={deshabilitado || cargando}
+      accessibilityLabel={etiqueta ?? texto}
+      accessibilityState={{ disabled: deshabilitado || cargando, busy: cargando }}
+      className={className}
+    >
+      {cargando ? (
+        <Spinner size="sm" color={tono === 'danger' ? 'danger' : 'default'} accessibilityLabel={textos.comunes.cargando} />
+      ) : (
+        icono && <Icono icono={icono} tono={tono} />
+      )}
+      <Button.Label className="font-semibold" maxFontSizeMultiplier={1.4}>
+        {texto}
+      </Button.Label>
+    </Button>
+  );
+}

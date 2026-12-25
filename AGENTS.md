@@ -1,41 +1,44 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+# Reglas del proyecto
 
-## Expo has changed — do not trust your training data
+App de citas en Expo SDK 58 + TypeScript. Datos simulados hoy, backend después. Lee `docs/ARQUITECTURA.md` antes de crear archivos y `docs/PROGRESO.md` antes de decidir algo.
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
+## Reglas que no se negocian
 
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+1. **Screaming Architecture.** Las carpetas de `src/` son módulos del negocio (`citas`, `clientes`, `servicios`…). Dentro de cada uno: `dominio/`, `aplicacion/`, `infraestructura/`, `ui/`.
+2. **`src/app/` solo tiene rutas.** Cada archivo reexporta una pantalla o declara un navegador. Nada de lógica.
+3. **Un módulo usa de otro solo lo que exporta su `index.ts`.** ESLint lo vigila.
+4. **Las pantallas nunca leen datos directamente.** Siempre pantalla → hook (`aplicacion/`) → interfaz de repositorio (`dominio/`) → implementación (`infraestructura/`).
+5. **La interfaz decide por permisos, nunca por rol.** Usa `usePermissions()`, `<Can permission="…">` y `Protected` de Expo Router. Un permiso desconocido o sin cargar es acceso denegado. No escribas `roles.includes('ADMIN')`.
+6. **Toda pantalla con datos maneja cuatro estados** (cargando, vacío, error con reintento, con datos) mediante `<EstadoConsulta>`.
+7. **Textos en `src/compartido/textos/es.ts`.** Ningún texto visible suelto en un componente.
+8. **Colores solo como tokens** definidos en `src/global.css`. Ningún color escrito a mano en `ui/`.
+9. **Fechas:** se guardan en ISO 8601 UTC y se muestran en hora de Bogotá con `src/compartido/utilidades/fechas.ts`. No uses `toLocaleString` ni `getHours()`.
+10. **Errores:** lo que cruza hacia la interfaz es siempre `ErrorApp` con un código.
 
-## Commands
+## Interfaz
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
+- Reutiliza `src/compartido/ui/` (`Pantalla`, `Boton`, `Texto`, `CampoTexto`, `Dialogo`…) antes de crear algo nuevo.
+- Áreas táctiles de 44 px o más. No uses `size="sm"` en `Button` (mide 40).
+- Todo control lleva `accessibilityRole` y una etiqueta. El color nunca es la única señal.
+- Animaciones de 200 a 300 ms con Reanimated 4 (`src/compartido/ui/movimiento.ts`). Las transiciones CSS pasan por `useTransicion`, que respeta "reducir movimiento". No uses Moti.
+- Íconos: solo Lucide, desde `src/compartido/ui/iconos.ts`.
+- HeroUI Native se importa por componente (`heroui-native/button`), nunca desde `heroui-native`.
+- No uses `BottomSheet` ni otro módulo nativo ausente en Expo Go sin acordarlo: obligaría a compilar la app.
+
+## Dependencias y documentación externa
+
+- Expo cambia entre versiones. Consulta `https://docs.expo.dev/versions/v58.0.0/` antes de usar una API; no te fíes de la memoria.
+- HeroUI Native: `https://heroui.com/native/llms.txt`. Uniwind: `https://docs.uniwind.dev/llms-full.txt`.
+- Paquetes nativos: `npx expo install <paquete>`. Requiere Node 22.13 o superior.
+- `ios/` y `android/` se generan; no se editan a mano.
+
+## Antes de dar algo por terminado
 
 ```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
+npm run typecheck && npm run lint && npm test
 ```
 
-Run lint and typecheck before declaring any task done.
-
-## Navigation & Routing
-
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
-
-## Building with EAS
-
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
-
-## Rules
-
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+- Reglas de negocio, permisos y cambios de estado llevan prueba, escrita antes que el código.
+- Pruébalo en la app con los dos usuarios (administrador y cliente).
+- Actualiza `docs/PROGRESO.md` y, si aplica, `docs/CONTRATO_API.md` y `docs/ROLES_Y_PERMISOS.md`.
+- Commits locales. No hagas push ni publiques sin que lo pidan.

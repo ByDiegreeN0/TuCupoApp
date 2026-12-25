@@ -17,6 +17,7 @@
   --font-cifra: 'BarlowCondensed_600SemiBold';
 
   --radius: 0.625rem;
+  --field-border-width: 1px;
 }
 
 @layer theme {
@@ -47,7 +48,7 @@
       --field-background: #181414;
       --field-foreground: var(--foreground);
       --field-placeholder: #94878a;
-      --field-border: #4a3f3f;
+      --field-border: #6b5d5d;
 
       --success: #4cc38a;
       --success-foreground: #06170f;
