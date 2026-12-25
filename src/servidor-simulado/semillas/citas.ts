@@ -30,7 +30,7 @@ export function crearCitas({ ahora, horario, cuentas, servicios }: Entrada): Cit
   const azar = crearAleatorio(42);
   const admin = cuentas.find(({ rol }) => rol === 'ADMIN')!;
   const clientes = cuentas.filter(({ rol }) => rol === 'CLIENTE');
-  const demo = clientes[0]!;
+  const [demo, ...otros] = clientes as [Cuenta, ...Cuenta[]];
   const hoy = claveDia(ahora);
   const cierre = aMinutos(horario.cierre);
   const citas: Cita[] = [];
@@ -53,9 +53,9 @@ export function crearCitas({ ahora, horario, cuentas, servicios }: Entrada): Cit
       const fin = sumarMinutos(inicio, servicio.duracion);
       const yaTermino = new Date(fin) <= ahora;
       if (!yaTermino) futuras += 1;
-      // La cuenta de demostración siempre tiene un par de citas por venir.
-      const esDemo = futuras === 4 || futuras === 19 || azar.siguiente() < 0.03;
-      const cliente = !yaTermino && !esDemo ? azar.elegir(clientes.slice(1)) : esDemo ? demo : azar.elegir(clientes);
+      // La cuenta de demostración tiene dos citas por venir y una visita cada pocas semanas.
+      const esDemo = futuras === 4 || futuras === 19 || (yaTermino && azar.siguiente() < 0.012);
+      const cliente = esDemo ? demo : azar.elegir(otros);
       const cancelada = !(futuras === 4 || futuras === 19) && azar.siguiente() < 0.12;
       const estado: EstadoCita = cancelada ? 'CANCELADA' : yaTermino ? 'COMPLETADA' : 'PENDIENTE';
 

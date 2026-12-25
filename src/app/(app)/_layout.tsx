@@ -18,7 +18,7 @@ export default function AppConSesion() {
         guard={puedeAlguno('appointments.read', 'appointments.own.read')}
         redirectTo="(pestanas)"
       >
-        <Stack.Screen name="citas/[id]/index" />
+        <Stack.Screen name="citas/[id]" />
       </Stack.Protected>
       <Stack.Protected guard={puede('appointments.write')} redirectTo="(pestanas)">
         <Stack.Screen name="citas/[id]/editar" />

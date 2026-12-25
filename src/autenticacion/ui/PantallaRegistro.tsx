@@ -59,6 +59,8 @@ export function PantallaRegistro() {
           nombre="repetirClave"
           etiqueta={t.repetirClave}
           secreto
+          returnKeyType="done"
+          onSubmitEditing={() => void crear()}
           autoCapitalize="none"
           autoComplete="new-password"
         />

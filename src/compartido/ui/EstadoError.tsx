@@ -12,6 +12,8 @@ interface Props {
   error: unknown;
   titulo?: string;
   alReintentar: () => void;
+  /** Cuando reintentar no sirve y la salida es otra, por ejemplo volver. */
+  textoAccion?: string;
   reintentando?: boolean;
 }
 
@@ -20,6 +22,7 @@ export function EstadoError({
   titulo = textos.comunes.errorTitulo,
   alReintentar,
   reintentando,
+  textoAccion = textos.comunes.reintentar,
 }: Props) {
   const codigo = codigoDeError(error);
   return (
@@ -32,7 +35,7 @@ export function EstadoError({
       </Texto>
       <Texto className="mb-3 text-center text-muted">{mensajeDeError(codigo)}</Texto>
       <Boton
-        texto={textos.comunes.reintentar}
+        texto={textoAccion}
         variante="secondary"
         tamano="md"
         cargando={reintentando}

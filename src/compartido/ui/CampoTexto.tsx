@@ -6,6 +6,7 @@ import { TextField } from 'heroui-native/text-field';
 import { useState } from 'react';
 import { Controller, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
 import { Pressable, View, type TextInputProps } from 'react-native';
+import { KeyboardController } from 'react-native-keyboard-controller';
 
 import { textos } from '@/compartido/textos/es';
 
@@ -15,9 +16,9 @@ import { IconoOcultar, IconoVer } from './iconos';
 /** HeroUI deja el borde transparente en reposo; sobre negro el campo casi no se distingue. */
 export const BORDE_CAMPO = 'ios:outline-field-border android:border-field-border';
 
-interface Props<T extends FieldValues>
+interface Props<T extends FieldValues, Validado>
   extends Omit<TextInputProps, 'value' | 'onChangeText' | 'onBlur' | 'className'> {
-  control: Control<T>;
+  control: Control<T, unknown, Validado>;
   nombre: FieldPath<T>;
   etiqueta: string;
   ayuda?: string;
@@ -27,8 +28,15 @@ interface Props<T extends FieldValues>
   transformar?: (texto: string) => string;
 }
 
+/** La tecla del teclado lleva al campo siguiente, salvo que la pantalla decida otra cosa. */
+const IR_AL_SIGUIENTE: TextInputProps = {
+  returnKeyType: 'next',
+  submitBehavior: 'submit',
+  onSubmitEditing: () => KeyboardController.setFocusTo('next'),
+};
+
 /** Campo de formulario conectado a React Hook Form, con etiqueta, ayuda y error. */
-export function CampoTexto<T extends FieldValues>({
+export function CampoTexto<T extends FieldValues, Validado>({
   control,
   nombre,
   etiqueta,
@@ -37,8 +45,9 @@ export function CampoTexto<T extends FieldValues>({
   transformar = (texto) => texto,
   multiline,
   ...entrada
-}: Props<T>) {
+}: Props<T, Validado>) {
   const [oculto, setOculto] = useState(secreto);
+  const decideLaPantalla = multiline || entrada.onSubmitEditing || entrada.returnKeyType;
   return (
     <Controller
       control={control}
@@ -50,6 +59,7 @@ export function CampoTexto<T extends FieldValues>({
           </Label>
           <View className="justify-center">
             <Input
+              {...(!decideLaPantalla && IR_AL_SIGUIENTE)}
               {...entrada}
               ref={field.ref}
               value={field.value ?? ''}

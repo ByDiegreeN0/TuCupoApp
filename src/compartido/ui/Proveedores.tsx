@@ -39,7 +39,7 @@ export function Proveedores({ children }: PropsWithChildren) {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <KeyboardProvider>
+      <KeyboardProvider statusBarTranslucent navigationBarTranslucent preserveEdgeToEdge>
         <QueryClientProvider client={clienteConsultas}>
           <HeroUINativeProvider config={configuracion}>
             <StatusBar style="light" />

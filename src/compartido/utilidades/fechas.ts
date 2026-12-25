@@ -79,6 +79,12 @@ export function sumarDias(dia: ClaveDia, cantidad: number): ClaveDia {
   return new Date(Date.UTC(anio, mes - 1, numero) + cantidad * MS_DIA).toISOString().slice(0, 10);
 }
 
+/** Primer día del mes que queda a `meses` de distancia. */
+export function primerDiaDelMes(dia: ClaveDia, meses = 0): ClaveDia {
+  const { anio, mes } = partes(dia);
+  return new Date(Date.UTC(anio, mes - 1 + meses, 1)).toISOString().slice(0, 10);
+}
+
 export function sumarMinutos(instante: string, minutos: number): string {
   return new Date(new Date(instante).getTime() + minutos * MS_MINUTO).toISOString();
 }
@@ -108,7 +114,7 @@ export function formatoDiaCorto(dia: ClaveDia): string {
 
 export function formatoMes(dia: ClaveDia): string {
   const { anio, mes } = partes(dia);
-  return `${MESES[mes - 1]} de ${anio}`;
+  return mayuscula(`${MESES[mes - 1]} de ${anio}`);
 }
 
 export function nombreMesCorto(indice: number): string {

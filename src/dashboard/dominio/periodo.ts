@@ -3,6 +3,7 @@ import {
   combinarDiaHora,
   formatoDiaRelativo,
   formatoMes,
+  primerDiaDelMes,
   sumarDias,
   type ClaveDia,
 } from '@/compartido/utilidades/fechas';
@@ -14,12 +15,6 @@ const HORA_FINAL = 17;
 
 export function periodoActual(tipo: TipoPeriodo, ahora: Date): Periodo {
   return { tipo, ancla: claveDia(ahora) };
-}
-
-/** Primer día del mes que queda a `meses` de distancia. */
-function primerDiaDelMes(dia: ClaveDia, meses = 0): ClaveDia {
-  const [anio = 0, mes = 1] = dia.split('-').map(Number);
-  return new Date(Date.UTC(anio, mes - 1 + meses, 1)).toISOString().slice(0, 10);
 }
 
 function primerDiaDelAnio(dia: ClaveDia, anios = 0): ClaveDia {
@@ -52,8 +47,7 @@ export function moverPeriodo({ tipo, ancla }: Periodo, pasos: 1 | -1): Periodo {
 export function tituloPeriodo({ tipo, ancla }: Periodo, ahora: Date): string {
   if (tipo === 'DIA') return formatoDiaRelativo(ancla, ahora);
   if (tipo === 'ANIO') return ancla.slice(0, 4);
-  const mes = formatoMes(ancla);
-  return mes.charAt(0).toUpperCase() + mes.slice(1);
+  return formatoMes(ancla);
 }
 
 /** El backend solo envía posiciones con citas; la gráfica necesita también los ceros. */

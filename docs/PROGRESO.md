@@ -7,10 +7,10 @@ Bitácora viva: qué está hecho, qué falta y por qué se decidió cada cosa. S
 | Fase | Contenido | Estado |
 | --- | --- | --- |
 | 0 | Plan, versiones y validación de la base en el emulador | Hecha |
-| 1 | Proyecto base, tema, utilidades compartidas, servidor simulado y documentación inicial | En curso |
-| 2 | Autenticación, permisos, rutas y pestañas protegidas | Pendiente |
-| 3 | Pantallas de cliente | Pendiente |
-| 4 | Pantallas de administración | Pendiente |
+| 1 | Proyecto base, tema, utilidades compartidas, servidor simulado y documentación inicial | Hecha |
+| 2 | Autenticación, permisos, rutas y pestañas protegidas | Hecha |
+| 3 | Pantallas de cliente | Hecha |
+| 4 | Pantallas de administración | En curso |
 | 5 | Animaciones, accesibilidad y revisión final | Pendiente |
 
 Cada fase se cierra con chequeo de tipos, lint, pruebas, arranque de la app en el emulador Android y un commit local.
@@ -49,7 +49,9 @@ Elegí la opción más simple y reversible en cada caso. Confírmalas o cámbial
 
 - Proyecto Expo creado, dependencias instaladas y validadas con `expo install --check`.
 - Prueba mínima de HeroUI Native + Uniwind en Expo Go 58.0.7 sobre el emulador Android.
+- Inicio de sesión, registro, selector de usuario de desarrollo y rutas protegidas por permiso.
+- Cliente: inicio, agendar en cinco pasos, detalle y cancelación, servicios, preguntas frecuentes y cuenta. Recorrido a mano en el emulador, incluidos el estado vacío y la falla de red.
 
 ## Pendiente
 
-- Fases 1 a 5.
+- Fases 4 y 5.

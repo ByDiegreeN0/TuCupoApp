@@ -1,4 +1,5 @@
 import { Button, type ButtonRootProps } from 'heroui-native/button';
+import { useThemeColor } from 'heroui-native/hooks';
 import { Spinner } from 'heroui-native/spinner';
 import type { LucideIcon } from 'lucide-react-native';
 
@@ -12,6 +13,12 @@ const TONOS = {
   outline: 'foreground',
   ghost: 'foreground',
   'danger-soft': 'danger',
+} as const;
+
+const CLASES_TEXTO = {
+  'accent-foreground': 'text-accent-foreground',
+  foreground: 'text-foreground',
+  danger: 'text-danger',
 } as const;
 
 interface Props {
@@ -40,6 +47,7 @@ export function Boton({
   className,
 }: Props) {
   const tono = TONOS[variante];
+  const color = useThemeColor(tono);
   return (
     <Button
       variant={variante}
@@ -51,11 +59,11 @@ export function Boton({
       className={className}
     >
       {cargando ? (
-        <Spinner size="sm" color={tono === 'danger' ? 'danger' : 'default'} accessibilityLabel={textos.comunes.cargando} />
+        <Spinner size="sm" color={color} accessibilityLabel={textos.comunes.cargando} />
       ) : (
         icono && <Icono icono={icono} tono={tono} />
       )}
-      <Button.Label className="font-semibold" maxFontSizeMultiplier={1.4}>
+      <Button.Label className={`font-semibold ${CLASES_TEXTO[tono]}`} maxFontSizeMultiplier={1.4}>
         {texto}
       </Button.Label>
     </Button>

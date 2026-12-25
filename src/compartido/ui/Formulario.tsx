@@ -5,7 +5,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 export function Formulario({ children }: PropsWithChildren) {
   return (
     <KeyboardAwareScrollView
-      bottomOffset={32}
+      bottomOffset={110}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={{ padding: 20, gap: 20, paddingBottom: 48, flexGrow: 1 }}
     >
