@@ -43,6 +43,7 @@
     "zustand": "^5.1.1"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "30.0.0",
     "@types/react": "~19.3.0",
@@ -61,7 +62,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "test": "jest",
-    "format": "prettier --write \"src/**/*.{ts,tsx}\""
+    "marca": "node herramientas/marca.js",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"herramientas/*.js\""
   },
   "private": true,
   "engines": {

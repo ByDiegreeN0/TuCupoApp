@@ -49,6 +49,7 @@ Los cambios que hagas se conservan mientras la app esté abierta. Al recargarla,
 | --- | --- |
 | `npm start` | Inicia el servidor de desarrollo |
 | `npm run android` / `npm run ios` | Inicia y abre el emulador o simulador |
+| `npm run marca <paleta>` | Cambia los colores, el logo y las ilustraciones |
 | `npm run typecheck` | Revisa los tipos de TypeScript |
 | `npm run lint` | Revisa estilo y límites de arquitectura |
 | `npm test` | Ejecuta las pruebas |
@@ -64,14 +65,19 @@ Copia `.env.example` como `.env` y reinicia con `npx expo start --clear`.
 | `EXPO_PUBLIC_API_URL` | URL | Dirección del backend, solo con `api` |
 | `EXPO_PUBLIC_MOCK_TASA_ERROR` | 0 a 1 | Probabilidad de que falle una petición simulada |
 
-## Cambiar la marca
+## Cambiar los colores
 
-1. Nombre, lema y horario: `src/compartido/configuracion/negocio.ts`.
-2. Colores, tipografía y redondeo: `src/global.css`.
-3. Nombre bajo el ícono y color de arranque: `app.json`. Ícono: `assets/images/`.
+La app trae tres paletas: `rojo` (la activa), `rosado` y `rosado-claro`. Para activar otra:
+
+```bash
+npm run marca rosado
+```
+
+El comando cambia los colores de toda la app, el logo, el ícono, la pantalla de arranque y las ilustraciones. También avisa si algún texto quedaría difícil de leer. Para crear tu propia paleta o empezar otro proyecto desde esta base, sigue [Empezar un proyecto nuevo](docs/NUEVO_PROYECTO.md).
 
 ## Documentación
 
+- [Empezar un proyecto nuevo](docs/NUEVO_PROYECTO.md)
 - [Arquitectura](docs/ARQUITECTURA.md)
 - [Modelos y reglas de negocio](docs/MODELOS.md)
 - [Contrato de la API](docs/CONTRATO_API.md)

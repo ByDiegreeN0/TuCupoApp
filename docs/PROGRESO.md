@@ -37,6 +37,7 @@ Cada fase se cierra con chequeo de tipos, lint, pruebas, arranque de la app en e
 - **Compilador de React desactivado.** Es un experimento de la plantilla de Expo; se deja fuera para tener menos piezas móviles. Se activa con una línea en `app.json`.
 - **Servidor simulado aparte (`src/servidor-simulado/`).** Los repositorios mock de cada módulo son adaptadores delgados que le hablan como si fuera el backend: recibe el token, valida permisos y aplica las reglas. Con el backend real deja de ejecutarse y queda para pruebas y desarrollo sin conexión.
 - **Animaciones sin Lottie.** Los estados vacíos y de éxito se animan con Reanimated y los mismos íconos de la app: una dependencia menos y siguen la marca al cambiar los colores.
+- **Paletas intercambiables.** Esta versión es la base de otros proyectos, así que cada paleta es un archivo de `src/compartido/tema/paletas/` y `npm run marca` la aplica en los tres lugares que la necesitan: `global.css`, `app.json` y las imágenes. Los íconos y la pantalla de arranque deben ser PNG porque el sistema los lee antes que la app; por eso se dibujan desde SVG con `@resvg/resvg-js`, que solo se usa al desarrollar. La paleta se elige al construir la app: no hay selector para quien la usa.
 - **Panel de desarrollo.** El selector de usuario y la falla de red simulada solo existen en desarrollo y con datos simulados.
 - **Subida de imágenes.** El `fetch` de Expo 58 no acepta el formato `{ uri, name, type }` de React Native. La guía del backend usa `File` de `expo-file-system`.
 - **Pruebas.** En `configuracionJest.ts` se sustituyen el teclado, el almacén seguro y una función de `react-native-worklets` que no existe fuera del teléfono.
@@ -48,7 +49,7 @@ Elegí la opción más simple y reversible en cada caso. Confírmalas o cámbial
 
 | # | Tema | Lo que se hizo por ahora | Dónde se cambia |
 | --- | --- | --- | --- |
-| 1 | Nombre y tipo de negocio | "Barbería Central", con servicios, ilustraciones y preguntas de barbería como ejemplo | `src/compartido/configuracion/negocio.ts`, `src/servidor-simulado/semillas/` y `assets/images/` |
+| 1 | Nombre y tipo de negocio | "Barbería Central", con servicios, ilustraciones y preguntas de barbería como ejemplo | Ver [NUEVO_PROYECTO.md](NUEVO_PROYECTO.md) |
 | 2 | Cuántas personas atienden | Una sola agenda: dos citas nunca se cruzan. Con varios profesionales habría que agregar ese dato a la cita | `src/citas/dominio/cruces.ts` |
 | 3 | Anticipación para agendar | Desde hoy hasta 90 días | `negocio.ts` |
 | 4 | Límite para cancelar | El cliente puede cancelar hasta que la cita cambie de estado | `src/citas/dominio/reglas.ts` |
@@ -66,12 +67,14 @@ Elegí la opción más simple y reversible en cada caso. Confírmalas o cámbial
 - Inicio de sesión, registro, selector de usuario de desarrollo y rutas protegidas por permiso.
 - Cliente: inicio, agendar en cinco pasos, detalle y cancelación, servicios, preguntas frecuentes y cuenta.
 - Administración: panel por día, mes y año con gráfica, clientes (solo lectura), detalle y edición de citas, cambio de estado y servicios con imagen.
+- Base para otros proyectos: tres paletas (roja, rosada y rosada clara) y un comando que cambia de una a otra.
 - Documentación completa.
 
 ### Comprobado en el emulador (Android 15, Expo Go 58)
 
 - Los recorridos de los dos usuarios, incluidos estado vacío, falla de red y sesión que no se puede abrir.
 - Accesibilidad: controles de 44 px o más, nombres para el lector de pantalla, contraste de texto superior a 4,5, letra del sistema al 130 % y "reducir movimiento".
+- **Paletas:** las tres se recorrieron con los dos usuarios. La roja se comparó píxel a píxel con la versión anterior: solo cambió el tono claro de las franjas, de `#f7f2f0` a `#f3e7dd`, el mismo del logo.
 - **Conexión con un backend real:** el código de [CONECTAR_BACKEND.md](CONECTAR_BACKEND.md) se copió tal cual y se ejecutó contra un servidor HTTP temporal. Funcionaron el inicio de sesión, agendar, el choque de dos personas por la misma hora, editar, completar, eliminar, la cuenta y la subida de una foto. Después se retiró.
 
 ## Pendiente

@@ -15,9 +15,10 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { Uniwind } from 'uniwind';
 
 import { clienteConsultas } from '@/compartido/infraestructura/clienteConsultas';
+import { MODO } from '@/compartido/tema/modo';
 
-// La marca es oscura siempre, sin importar el tema del teléfono.
-Uniwind.setTheme('dark');
+// La marca es clara u oscura siempre, sin importar el tema del teléfono.
+Uniwind.setTheme(MODO);
 
 const configuracion: HeroUINativeConfig = {
   textProps: { maxFontSizeMultiplier: 1.5 },
@@ -42,7 +43,7 @@ export function Proveedores({ children }: PropsWithChildren) {
       <KeyboardProvider statusBarTranslucent navigationBarTranslucent preserveEdgeToEdge>
         <QueryClientProvider client={clienteConsultas}>
           <HeroUINativeProvider config={configuracion}>
-            <StatusBar style="light" />
+            <StatusBar style={MODO === 'dark' ? 'light' : 'dark'} />
             {children}
           </HeroUINativeProvider>
         </QueryClientProvider>

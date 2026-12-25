@@ -2,11 +2,12 @@
 @import 'uniwind';
 @import 'heroui-native/styles';
 
+/* PALETA ACTIVA. No la cambies a mano: npm run marca <nombre> también ajusta imágenes y app.json. */
+@import './compartido/tema/paletas/rojo.css';
+
 /*
- * TOKENS DE MARCA
- * Este es el único lugar donde se definen colores, tipografía y radios.
- * Para cambiar la marca se editan los valores de este archivo (y los dos
- * colores de arranque de app.json, que el sistema lee antes de cargar la app).
+ * Tipografía y redondeo, comunes a todas las paletas.
+ * Los colores están en compartido/tema/paletas/.
  */
 @theme {
   --font-normal: 'Barlow_400Regular';
@@ -18,52 +19,4 @@
 
   --radius: 0.625rem;
   --field-border-width: 1px;
-}
-
-@layer theme {
-  :root {
-    @variant dark {
-      --background: #0b0909;
-      --foreground: #f7f2f0;
-
-      --surface: #181414;
-      --surface-foreground: var(--foreground);
-      --surface-secondary: #231d1d;
-      --surface-secondary-foreground: var(--foreground);
-      --surface-tertiary: #2e2626;
-      --surface-tertiary-foreground: var(--foreground);
-
-      --overlay: #1f1919;
-      --overlay-foreground: var(--foreground);
-      --backdrop: rgba(0, 0, 0, 0.7);
-
-      --muted: #b0a3a0;
-
-      --default: #2e2626;
-      --default-foreground: var(--foreground);
-
-      --accent: #d9202b;
-      --accent-foreground: #ffffff;
-
-      --field-background: #181414;
-      --field-foreground: var(--foreground);
-      --field-placeholder: #94878a;
-      --field-border: #6b5d5d;
-
-      --success: #4cc38a;
-      --success-foreground: #06170f;
-      --warning: #f2b04a;
-      --warning-foreground: #1d1202;
-      --danger: #ff7b72;
-      --danger-foreground: #210504;
-
-      --segment: #3a3030;
-      --segment-foreground: var(--foreground);
-
-      --border: #352c2c;
-      --separator: #352c2c;
-      --focus: #ff7b72;
-      --link: #ff8a83;
-    }
-  }
 }

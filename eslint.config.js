@@ -69,6 +69,12 @@ module.exports = defineConfig([
       ],
     },
   },
+  {
+    files: ['herramientas/**/*.js'],
+    languageOptions: {
+      globals: { __dirname: 'readonly', describe: 'readonly', it: 'readonly', expect: 'readonly' },
+    },
+  },
   ...limitesPorModulo,
   limite(['src/app/**'], interioresDe(MODULOS), {
     group: SERVIDOR,

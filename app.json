@@ -50,6 +50,7 @@
     "platforms": [
       "ios",
       "android"
-    ]
+    ],
+    "primaryColor": "#d9202b"
   }
 }

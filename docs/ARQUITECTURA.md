@@ -20,12 +20,17 @@ src/
 │   ├── configuracion/       Nombre del negocio y horario
 │   ├── dominio/             Errores, paginación, puerto de imágenes
 │   ├── infraestructura/     Fuente de datos, cliente HTTP, TanStack Query
+│   ├── tema/                Paletas de color, y si la activa es clara u oscura
 │   ├── textos/              Todos los textos de la interfaz
 │   ├── ui/                  Componentes base
 │   ├── utilidades/          Fechas, moneda, texto
 │   └── pruebas/             Apoyo para Jest
 ├── servidor-simulado/       Backend de mentira. Con el real deja de ejecutarse.
-└── global.css               Tokens de marca: colores, tipografía, radios
+└── global.css               Paleta activa, tipografía y redondeo
+
+assets/marca/                Logo e ilustraciones en SVG, con nombres de color en vez de valores
+assets/images/               Los PNG que usa la app. Los genera `npm run marca`.
+herramientas/marca.js        El comando que cambia de paleta
 ```
 
 ## Capas de un módulo

@@ -9,7 +9,7 @@ import {
   formatoDuracion,
   formatoHora,
 } from '@/compartido/utilidades/fechas';
-import { Poste } from '@/compartido/ui/Poste';
+import { Franjas } from '@/compartido/ui/Franjas';
 import { Texto } from '@/compartido/ui/Texto';
 
 import type { CitaConDetalle } from '../dominio/cita';
@@ -40,7 +40,7 @@ export function TarjetaProxima({ cita }: { cita: CitaConDetalle }) {
         </Texto>
         <Texto className="text-accent-foreground">{formatoDuracion(duracion)}</Texto>
       </View>
-      <Poste className="w-7" />
+      <Franjas className="w-7" />
     </Pressable>
   );
 }

@@ -7,13 +7,13 @@ import { useTransicion } from './movimiento';
 
 /** Ícono de la barra inferior. La pestaña activa se marca con forma y color, no solo color. */
 export function IconoPestana({ icono, activa }: { icono: LucideIcon; activa: boolean }) {
-  const rojo = useThemeColor('accent');
+  const acento = useThemeColor('accent');
   const transicion = useTransicion(['backgroundColor', 'width']);
   return (
     <Animated.View
       className="h-8 items-center justify-center rounded-full"
       style={[
-        { width: activa ? 56 : 32, backgroundColor: activa ? rojo : 'transparent' },
+        { width: activa ? 56 : 32, backgroundColor: activa ? acento : 'transparent' },
         transicion,
       ]}
     >

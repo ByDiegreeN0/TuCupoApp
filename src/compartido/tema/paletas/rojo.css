@@ -1,0 +1,60 @@
+/*
+ * ROJO, oscura. La marca original de la app.
+ *
+ * Para una marca nueva, copia este archivo con otro nombre, cambia los colores y
+ * ejecuta: npm run marca <nombre>
+ */
+@layer theme {
+  :root {
+    @variant dark {
+      /* 1. MARCA. Muchas veces basta con cambiar estos. */
+      --accent: #d9202b; /* PRIMARIO: botones, pestaña activa, tarjeta de la próxima cita */
+      --accent-foreground: #ffffff; /* texto e íconos sobre el primario */
+      --default: #2e2626; /* SECUNDARIO: botones de segunda importancia */
+      --default-foreground: var(--foreground);
+
+      /* 2. FONDOS, de atrás hacia adelante. */
+      --background: #0b0909;
+      --surface: #181414; /* tarjetas y barra inferior */
+      --surface-foreground: var(--foreground);
+      --surface-secondary: #231d1d; /* opciones sin elegir, tarjeta dentro de tarjeta */
+      --surface-secondary-foreground: var(--foreground);
+      --surface-tertiary: #2e2626; /* fotos sin cargar, botones redondos */
+      --surface-tertiary-foreground: var(--foreground);
+      --overlay: #1f1919; /* diálogos y avisos */
+      --overlay-foreground: var(--foreground);
+      --backdrop: rgba(0, 0, 0, 0.7); /* lo que oscurece la pantalla detrás de un diálogo */
+
+      /* 3. TEXTOS Y LÍNEAS. */
+      --foreground: #f7f2f0;
+      --muted: #b0a3a0; /* texto de apoyo */
+      --border: #352c2c;
+      --separator: #352c2c;
+
+      /* 4. CAMPOS DE FORMULARIO. */
+      --field-background: #181414;
+      --field-foreground: var(--foreground);
+      --field-placeholder: #94878a;
+      --field-border: #6b5d5d;
+      --segment: #3a3030;
+      --segment-foreground: var(--foreground);
+
+      /* 5. ESTADOS. Significan algo: verde, amarillo y rojo deben seguir reconociéndose. */
+      --success: #4cc38a; /* completada */
+      --success-foreground: #06170f;
+      --warning: #f2b04a; /* pendiente */
+      --warning-foreground: #1d1202;
+      --danger: #ff7b72; /* errores y cancelar; que no se confunda con el primario */
+      --danger-foreground: #210504;
+    }
+  }
+}
+
+@theme static {
+  /* 6. DIBUJOS: logo, ilustraciones de servicios y franjas. */
+  --ilustracion-sombra: #8f121b; /* el primario, más oscuro */
+  --ilustracion-claro: #f3e7dd;
+  --ilustracion-gris: #b9aaa2;
+  --ilustracion-tinta: #1c1515;
+  --ilustracion-tinta-suave: #2b2020;
+}

@@ -11,7 +11,7 @@ App de citas en Expo SDK 58 + TypeScript. Datos simulados hoy, backend después.
 5. **La interfaz decide por permisos, nunca por rol.** Usa `usePermissions()`, `<Can permission="…">` y `Protected` de Expo Router. Un permiso desconocido o sin cargar es acceso denegado. No escribas `roles.includes('ADMIN')`.
 6. **Toda pantalla con datos maneja cuatro estados** (cargando, vacío, error con reintento, con datos) mediante `<EstadoConsulta>`.
 7. **Textos en `src/compartido/textos/es.ts`.** Ningún texto visible suelto en un componente.
-8. **Colores solo como tokens** definidos en `src/global.css`. Ningún color escrito a mano en `ui/`.
+8. **Colores solo como tokens** definidos en `src/compartido/tema/paletas/`. Ningún color escrito a mano en `ui/`. Un token nuevo va en todas las paletas. Tras editar una paleta o un dibujo de `assets/marca/`, ejecuta `npm run marca`.
 9. **Fechas:** se guardan en ISO 8601 UTC y se muestran en hora de Bogotá con `src/compartido/utilidades/fechas.ts`. No uses `toLocaleString` ni `getHours()`.
 10. **Errores:** lo que cruza hacia la interfaz es siempre `ErrorApp` con un código.
 

@@ -1,4 +1,4 @@
-/** Datos del negocio. Cambiar de marca empieza aquí y sigue en src/global.css. */
+/** Datos del negocio. Los colores van aparte: npm run marca. */
 export const NEGOCIO = {
   nombre: 'Barbería Central',
   lema: 'Tu corte, a la hora que elijas',
