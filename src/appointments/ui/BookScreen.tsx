@@ -1,7 +1,6 @@
-import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback } from 'react';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useForm } from 'react-hook-form';
-import { BackHandler, View } from 'react-native';
+import { View } from 'react-native';
 import Animated, { FadeInRight } from 'react-native-reanimated';
 
 import { AppError, errorCodeOf } from '@/shared/domain/errors';
@@ -17,6 +16,7 @@ import { QueryState } from '@/shared/ui/QueryState';
 import { Form } from '@/shared/ui/Form';
 import { DURATION } from '@/shared/ui/motion';
 import { Screen, useGoBack } from '@/shared/ui/Screen';
+import { useAndroidBack } from '@/shared/ui/useAndroidBack';
 import { useNotices } from '@/shared/ui/useNotices';
 import { ServicePicker, useService } from '@/services';
 
@@ -29,19 +29,6 @@ import { DayPicker } from './DayPicker';
 import { TimePicker } from './TimePicker';
 
 const { booking: t } = texts.appointments;
-
-/** Android's back button goes back one step instead of losing the choices. */
-function useAndroidBack(onBack: () => void) {
-  useFocusEffect(
-    useCallback(() => {
-      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-        onBack();
-        return true;
-      });
-      return () => subscription.remove();
-    }, [onBack]),
-  );
-}
 
 export function BookScreen() {
   const router = useRouter();
