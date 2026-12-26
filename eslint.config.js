@@ -5,6 +5,7 @@ const MODULES = [
   'account',
   'appointments',
   'auth',
+  'business',
   'clients',
   'dashboard',
   'faq',

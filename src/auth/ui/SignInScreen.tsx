@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { useForm } from 'react-hook-form';
 import { View } from 'react-native';
 
-import { BUSINESS } from '@/shared/config/business';
+import { BusinessHeader, useBusiness } from '@/business';
 import { texts } from '@/shared/texts/es';
 import { AppButton } from '@/shared/ui/AppButton';
 import { FormTextField } from '@/shared/ui/FormTextField';
@@ -17,11 +17,12 @@ import { signInSchema } from '../domain/schemas';
 import { DevPanel } from './DevPanel';
 
 const t = texts.auth;
-const brand = require('@/assets/images/splash-icon.png');
+const logo = require('@/assets/images/splash-icon.png');
 
 export function SignInScreen() {
   const router = useRouter();
   const notices = useNotices();
+  const business = useBusiness((state) => state.business);
   const { mutate, isPending } = useSignIn();
   const { control, handleSubmit } = useForm({
     resolver: zodResolver(signInSchema),
@@ -32,14 +33,8 @@ export function SignInScreen() {
   return (
     <View className="flex-1 bg-background pt-safe">
       <Form>
-        <View className="flex-row items-center gap-4 pb-4 pt-10">
-          <Image source={brand} style={{ width: 72, height: 112 }} contentFit="cover" />
-          <View className="flex-1">
-            <AppText variant="screen" className="text-5xl">
-              {BUSINESS.name}
-            </AppText>
-            <AppText className="text-muted">{BUSINESS.tagline}</AppText>
-          </View>
+        <View className="pb-4 pt-10">
+          {business ? <BusinessHeader business={business} /> : <AppHeader />}
         </View>
         <FormTextField
           control={control}
@@ -71,6 +66,19 @@ export function SignInScreen() {
         </View>
         <DevPanel />
       </Form>
+    </View>
+  );
+}
+
+/** On a phone where no business has been seen yet. */
+function AppHeader() {
+  return (
+    <View className="flex-row items-center gap-4">
+      <Image source={logo} style={{ width: 72, height: 72 }} accessible={false} />
+      <View className="flex-1">
+        <AppText variant="screen">{t.appName}</AppText>
+        <AppText className="text-muted">{t.appTagline}</AppText>
+      </View>
     </View>
   );
 }

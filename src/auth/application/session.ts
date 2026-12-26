@@ -1,12 +1,19 @@
 import { create } from 'zustand';
 
+import type { Business } from '@/business';
 import { errorCodeOf, type ErrorCode } from '@/shared/domain/errors';
 import { credentials } from '@/shared/infrastructure/credentials';
 
 import type { AuthService } from '../domain/AuthService';
 import type { PermissionsService } from '../domain/PermissionsService';
 import { normalizePermissions, type Permission } from '../domain/permissions';
-import type { Credentials, SignUpData, PermissionsResponse, User } from '../domain/session';
+import type {
+  AuthResponse,
+  Credentials,
+  PermissionsResponse,
+  SignUpData,
+  User,
+} from '../domain/session';
 
 export type SessionState = 'loading' | 'anonymous' | 'active' | 'error';
 
@@ -18,8 +25,13 @@ interface Dependencies {
     save(token: string): Promise<void>;
     clear(): Promise<void>;
   };
-  /** Cleanup on sign-out: for example, clearing in-memory data. */
-  onSignOut: () => void;
+  business: {
+    /** Colors of the last business, while the backend answers. */
+    restore(): Promise<void>;
+    remember(business: Business): void;
+  };
+  /** Forgets every answer in memory: one person's data must never be visible to the next. */
+  clearData: () => void;
 }
 
 export interface Session {
@@ -49,13 +61,27 @@ const fromResponse = ({ user, roles, permissions }: PermissionsResponse) => ({
   permissions: normalizePermissions(permissions),
 });
 
-export function createSession({ auth, permissions, tokens, onSignOut }: Dependencies) {
+export function createSession({ auth, permissions, tokens, business, clearData }: Dependencies) {
   return create<Session>()((set, get) => {
     async function forget() {
       credentials.set(null);
       set({ status: 'anonymous', ...NO_SESSION });
-      onSignOut();
+      clearData();
       await tokens.clear();
+    }
+
+    /** The business goes first: the screens are already drawn with its colors. */
+    function activate(response: PermissionsResponse) {
+      business.remember(response.business);
+      set(fromResponse(response));
+    }
+
+    async function enter({ token, ...response }: AuthResponse) {
+      await tokens.save(token);
+      credentials.set(token);
+      // Something the previous person left half done may have finished after signing out.
+      clearData();
+      activate(response);
     }
 
     return {
@@ -64,6 +90,7 @@ export function createSession({ auth, permissions, tokens, onSignOut }: Dependen
 
       restore: async () => {
         set({ status: 'loading', ...NO_SESSION });
+        await business.restore();
         const token = await tokens.read().catch(() => null);
         if (!token) {
           set({ status: 'anonymous' });
@@ -71,7 +98,7 @@ export function createSession({ auth, permissions, tokens, onSignOut }: Dependen
         }
         credentials.set(token);
         try {
-          set(fromResponse(await permissions.get()));
+          activate(await permissions.get());
         } catch (error) {
           const code = errorCodeOf(error);
           if (code === 'UNAUTHENTICATED') await forget();
@@ -86,26 +113,16 @@ export function createSession({ auth, permissions, tokens, onSignOut }: Dependen
         const isSameSession = () => credentials.token() === token;
         try {
           const response = await permissions.get();
-          if (isSameSession()) set(fromResponse(response));
+          if (isSameSession()) activate(response);
         } catch (error) {
           // Any other failure changes nothing: it is asked again next time.
           if (errorCodeOf(error) === 'UNAUTHENTICATED' && isSameSession()) await forget();
         }
       },
 
-      signIn: async (data) => {
-        const { token, ...response } = await auth.signIn(data);
-        await tokens.save(token);
-        credentials.set(token);
-        set(fromResponse(response));
-      },
+      signIn: async (data) => enter(await auth.signIn(data)),
 
-      signUp: async (data) => {
-        const { token, ...response } = await auth.signUp(data);
-        await tokens.save(token);
-        credentials.set(token);
-        set(fromResponse(response));
-      },
+      signUp: async (data) => enter(await auth.signUp(data)),
 
       signOut: async () => {
         // The backend is told, but signing out does not depend on its answer.

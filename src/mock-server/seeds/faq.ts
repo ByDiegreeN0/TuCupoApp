@@ -1,6 +1,6 @@
 import type { FaqItem } from '@/faq/domain/faqItem';
 
-export const FAQ_ITEMS: FaqItem[] = [
+export const BARBERSHOP_FAQ: FaqItem[] = [
   {
     id: 'faq-1',
     question: '¿Cómo agendo una cita?',
@@ -43,5 +43,30 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'faq-8',
     question: '¿Puedo llevar a un niño?',
     answer: 'Claro. Elige "Corte infantil", que incluye silla especial para menores de 10 años.',
+  },
+];
+
+export const SPA_FAQ: FaqItem[] = [
+  {
+    id: 'spa-faq-1',
+    question: '¿Cómo agendo una cita?',
+    answer:
+      'En Inicio toca "Agendar cita", elige el servicio, el día y una hora libre. Al confirmar, la cita queda reservada de inmediato.',
+  },
+  {
+    id: 'spa-faq-2',
+    question: '¿Puedo cancelar mi cita?',
+    answer:
+      'Sí, mientras esté pendiente. Abre la cita desde Inicio y toca "Cancelar cita". La hora queda libre para otra persona.',
+  },
+  {
+    id: 'spa-faq-3',
+    question: '¿Cuál es el horario de atención?',
+    answer: 'De martes a sábado, de 9:00 a. m. a 7:00 p. m. Domingos y lunes no abrimos.',
+  },
+  {
+    id: 'spa-faq-4',
+    question: '¿Qué debo llevar?',
+    answer: 'Nada. Te damos bata, toallas y un casillero con llave.',
   },
 ];

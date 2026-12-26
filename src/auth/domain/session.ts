@@ -1,3 +1,5 @@
+import type { Business } from '@/business';
+
 export interface User {
   id: string;
   name: string;
@@ -11,6 +13,7 @@ export interface PermissionsResponse {
   user: User;
   roles: string[];
   permissions: string[];
+  business: Business;
 }
 
 export interface AuthResponse extends PermissionsResponse {
@@ -25,4 +28,6 @@ export interface Credentials {
 export interface SignUpData extends Credentials {
   name: string;
   phone: string;
+  /** Decides which business the account belongs to, forever. */
+  businessCode: string;
 }

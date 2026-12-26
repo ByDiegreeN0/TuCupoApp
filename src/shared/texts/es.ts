@@ -62,6 +62,8 @@ export const texts = {
   },
 
   auth: {
+    appName: 'Citas',
+    appTagline: 'Agenda a la hora que elijas',
     email: 'Correo',
     password: 'Contraseña',
     repeatPassword: 'Repite la contraseña',
@@ -80,10 +82,26 @@ export const texts = {
     devTools: {
       title: 'Herramientas de desarrollo',
       detail: 'Solo se ven al desarrollar con datos simulados.',
-      signInAsAdmin: 'Entrar como administrador',
-      signInAsClient: 'Entrar como cliente',
+      signInAsAdmin: 'Barbería: administrador',
+      signInAsClient: 'Barbería: cliente',
+      signInAsSpaAdmin: 'Spa: administrador',
+      signInAsSpaClient: 'Spa: cliente',
       simulateFailure: 'Simular falla de red',
     },
+  },
+
+  business: {
+    codeTitle: '¿A qué negocio vas?',
+    codeDetail: 'Tu cuenta queda en ese negocio y solo verás sus servicios y tus citas allí.',
+    code: 'Código del negocio',
+    codeHint: 'Te lo da el negocio. Por ejemplo: SPA-ROSA.',
+    codeNotFound: 'Ese código no existe. Revísalo o pídelo de nuevo en el negocio.',
+    continue: 'Continuar',
+    shareTitle: 'Código de tu negocio',
+    shareDetail: 'Tus clientes lo escriben al crear su cuenta.',
+    share: 'Compartir código',
+    shareMessage: (name: string, code: string) =>
+      `Agenda tus citas en ${name} desde la app. Al crear tu cuenta, escribe este código: ${code}`,
   },
 
   appointments: {
@@ -107,12 +125,12 @@ export const texts = {
     },
     booking: {
       step: (current: number, total: number) => `Paso ${current} de ${total}`,
-      service: '¿Qué te vas a hacer?',
+      service: '¿Qué servicio quieres?',
       day: '¿Qué día te sirve?',
       time: '¿A qué hora?',
       description: '¿Algo que debamos saber?',
       descriptionLabel: 'Comentario (opcional)',
-      descriptionPlaceholder: 'Por ejemplo: degradado bajo, dejar largo arriba.',
+      descriptionPlaceholder: 'Por ejemplo: es mi primera vez.',
       summary: 'Revisa y confirma',
       continue: 'Continuar',
       confirm: 'Confirmar cita',

@@ -19,7 +19,6 @@ import type { Account } from './accounts';
 
 const DAYS_BACK = 365;
 const DAYS_AHEAD = 21;
-const DESCRIPTIONS = ['', '', '', 'Degradado bajo.', 'Es para un evento.', 'Vengo con mi hijo.'];
 const REASONS = ['Me salió un viaje', 'No alcanzo a llegar', null];
 
 interface SeedInput {
@@ -27,6 +26,8 @@ interface SeedInput {
   businessHours: BusinessHours;
   accounts: Account[];
   services: Service[];
+  comments: string[];
+  idPrefix: string;
 }
 
 /** A year of history and three weeks ahead, without overlaps and within business hours. */
@@ -35,6 +36,8 @@ export function createAppointments({
   businessHours,
   accounts,
   services,
+  comments,
+  idPrefix,
 }: SeedInput): Appointment[] {
   const random = createRandom(42);
   const admin = accounts.find(({ role }) => role === 'ADMIN')!;
@@ -87,14 +90,14 @@ export function createAppointments({
         });
       }
       appointments.push({
-        id: `appointment-${appointments.length + 1}`,
+        id: `${idPrefix}appointment-${appointments.length + 1}`,
         clientId: client.id,
         serviceId: service.id,
         start,
         duration: service.duration,
         price: service.price,
         status,
-        description: random.pick(DESCRIPTIONS),
+        description: random.pick(comments),
         cancellationReason: reason,
         createdAt,
         updatedAt: history.at(-1)!.date,

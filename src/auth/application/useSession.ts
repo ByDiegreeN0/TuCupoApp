@@ -1,5 +1,6 @@
 import { focusManager } from '@tanstack/react-query';
 
+import { useBusiness } from '@/business';
 import { queryClient, whenSessionIsLost } from '@/shared/infrastructure/queryClient';
 
 import { tokenStorage } from '../infrastructure/tokenStorage';
@@ -10,8 +11,8 @@ export const useSession = createSession({
   auth: authService,
   permissions: permissionsService,
   tokens: tokenStorage,
-  // One person's data must never be visible to the next.
-  onSignOut: () => queryClient.clear(),
+  business: useBusiness.getState(),
+  clearData: () => queryClient.clear(),
 });
 
 whenSessionIsLost(() => {

@@ -26,9 +26,9 @@ import type {
   AppointmentFilters,
   NewAppointment,
 } from '@/appointments/domain/AppointmentRepository';
+import type { Business } from '@/business/domain/business';
 import type { Client, ClientDetails } from '@/clients/domain/client';
 import type { ClientFilters } from '@/clients/domain/ClientRepository';
-import { BUSINESS } from '@/shared/config/business';
 import { AppError } from '@/shared/domain/errors';
 import { PAGE_SIZE, type Page } from '@/shared/domain/page';
 import { toDayKey, minutesOfDay, addMinutes } from '@/shared/utils/dates';
@@ -41,6 +41,7 @@ import type {
   SeriesPoint,
   AppointmentsSummary,
 } from '@/dashboard/domain/summary';
+import type { FaqItem } from '@/faq/domain/faqItem';
 import type { ServiceFilters } from '@/services/domain/ServiceRepository';
 import type { ServiceData, RemovalResult, Service } from '@/services/domain/service';
 
@@ -48,8 +49,7 @@ import { respond, type NetworkSettings } from './network';
 import { PERMISSIONS_BY_ROLE } from './roles';
 import { createAppointments } from './seeds/appointments';
 import { createAccounts, type Account } from './seeds/accounts';
-import { FAQ_ITEMS } from './seeds/faq';
-import { createServices } from './seeds/services';
+import { BUSINESS_SEEDS } from './seeds/businesses';
 
 export { TEST_ACCOUNTS } from './seeds/accounts';
 
@@ -60,6 +60,21 @@ interface Options {
 }
 
 export type Token = string | null;
+
+/** Everything a business owns. */
+interface BusinessData {
+  business: Business;
+  businessHours: BusinessHours;
+  services: Service[];
+  appointments: Appointment[];
+  faq: FaqItem[];
+}
+
+/** Who is asking and the data of their business: the only data an operation can reach. */
+interface Member {
+  account: Account;
+  own: BusinessData;
+}
 
 const COUNTER = {
   COMPLETED: 'completed',
@@ -74,12 +89,23 @@ export function createMockServer(options: Options = {}) {
     errorRate: options.errorRate ?? 0,
     failing: false,
   };
-  const businessHours: BusinessHours = BUSINESS.businessHours;
 
   // ----------------------------------------------------------------- Data
-  const accounts = createAccounts(toDayKey(now()));
-  let services = createServices();
-  let appointments = createAppointments({ now: now(), businessHours, accounts, services });
+  /** From every business: an email belongs to a single account. */
+  const accounts: Account[] = [];
+  const businesses: BusinessData[] = BUSINESS_SEEDS.map((seed) => {
+    const people = createAccounts(seed, toDayKey(now()));
+    const services = seed.createServices();
+    const { business, businessHours, faq } = seed;
+    accounts.push(...people);
+    return {
+      business,
+      businessHours,
+      faq,
+      services,
+      appointments: createAppointments({ ...seed, now: now(), accounts: people, services }),
+    };
+  });
   let sequence = 0;
   const newId = (type: string) => `${type}-n${(sequence += 1)}`;
 
@@ -87,22 +113,25 @@ export function createMockServer(options: Options = {}) {
   /** The token carries the account id so the session survives an app restart. */
   const closedTokens = new Set<string>();
 
-  function authenticate(token: Token): Account {
+  const businessOf = ({ businessId }: Account): BusinessData =>
+    businesses.find(({ business }) => business.id === businessId)!;
+
+  function authenticate(token: Token): Member {
     const id = token && !closedTokens.has(token) ? /^mock\.(.+)\.\d+$/.exec(token)?.[1] : null;
     const account = accounts.find((candidate) => candidate.id === id);
     if (!account) throw new AppError('UNAUTHENTICATED');
-    return account;
+    return { account, own: businessOf(account) };
   }
 
   /** Requires a session and at least one of the permissions. */
-  function authorize(token: Token, ...permissions: Permission[]): Account {
-    const account = authenticate(token);
-    if (!hasAnyPermission(PERMISSIONS_BY_ROLE[account.role], permissions))
+  function authorize(token: Token, ...permissions: Permission[]): Member {
+    const member = authenticate(token);
+    if (!hasAnyPermission(PERMISSIONS_BY_ROLE[member.account.role], permissions))
       throw new AppError('FORBIDDEN');
-    return account;
+    return member;
   }
 
-  const can = (account: Account, permission: Permission) =>
+  const can = ({ account }: Member, permission: Permission) =>
     hasPermission(PERMISSIONS_BY_ROLE[account.role], permission);
 
   // -------------------------------------------------------------- Queries
@@ -118,25 +147,38 @@ export function createMockServer(options: Options = {}) {
     return { items, page, pageSize: PAGE_SIZE, total: list.length };
   }
 
-  const describeAccess = ({
-    id,
-    name,
-    email,
-    phone,
-    photo,
-    role,
-  }: Account): PermissionsResponse => ({
-    user: { id, name, email, phone, photo },
-    roles: [role],
-    permissions: PERMISSIONS_BY_ROLE[role],
-  });
+  /** Clients type the code by hand: case and spaces around it do not matter. */
+  function businessByCode(code: string): Business {
+    const wanted = code.trim().toUpperCase();
+    const found = businesses.find(({ business }) => business.code === wanted);
+    if (!found) throw new AppError('NOT_FOUND');
+    return found.business;
+  }
+
+  const clientsOf = ({ business }: BusinessData) =>
+    accounts.filter(({ role, businessId }) => role === 'CLIENT' && businessId === business.id);
+
+  const describeAccess = ({ account, own }: Member): PermissionsResponse => {
+    const { id, name, email, phone, photo, role } = account;
+    return {
+      user: { id, name, email, phone, photo },
+      roles: [role],
+      permissions: PERMISSIONS_BY_ROLE[role],
+      business: own.business,
+    };
+  };
 
   const openSession = (account: Account): AuthResponse => ({
     token: `mock.${account.id}.${(sequence += 1)}${now().getTime()}`,
-    ...describeAccess(account),
+    ...describeAccess({ account, own: businessOf(account) }),
   });
 
-  const asClient = ({ role: _role, password: _password, ...client }: Account): Client => client;
+  const asClient = ({
+    role: _role,
+    password: _password,
+    businessId: _businessId,
+    ...client
+  }: Account): Client => client;
 
   const toProfile = ({ id, name, email, phone, photo, birthDate }: Account): Profile => ({
     id,
@@ -147,9 +189,9 @@ export function createMockServer(options: Options = {}) {
     birthDate,
   });
 
-  function withDetails(appointment: Appointment): AppointmentWithDetails {
+  function withDetails(own: BusinessData, appointment: Appointment): AppointmentWithDetails {
     const client = findById(accounts, appointment.clientId);
-    const service = findById(services, appointment.serviceId);
+    const service = findById(own.services, appointment.serviceId);
     return {
       ...appointment,
       client: {
@@ -163,36 +205,36 @@ export function createMockServer(options: Options = {}) {
   }
 
   /** Whoever cannot see every appointment gets NOT_FOUND: its existence is not revealed. */
-  function visibleAppointment(account: Account, id: string): Appointment {
-    const appointment = findById(appointments, id);
-    if (!can(account, 'appointments.read') && appointment.clientId !== account.id) {
+  function visibleAppointment(member: Member, id: string): Appointment {
+    const appointment = findById(member.own.appointments, id);
+    if (!can(member, 'appointments.read') && appointment.clientId !== member.account.id) {
       throw new AppError('NOT_FOUND');
     }
     return appointment;
   }
 
-  function saveAppointment(appointment: Appointment): AppointmentWithDetails {
-    appointments = appointments.map((current) =>
+  function saveAppointment(own: BusinessData, appointment: Appointment): AppointmentWithDetails {
+    own.appointments = own.appointments.map((current) =>
       current.id === appointment.id ? appointment : current,
     );
-    return withDetails(appointment);
+    return withDetails(own, appointment);
   }
 
-  function bookableService(id: string): Service {
-    const service = findById(services, id);
+  function bookableService(own: BusinessData, id: string): Service {
+    const service = findById(own.services, id);
     if (!service.active) throw new AppError('SERVICE_INACTIVE');
     return service;
   }
 
-  function filterAppointments(account: Account, filters: AppointmentFilters): Appointment[] {
+  function filterAppointments(member: Member, filters: AppointmentFilters): Appointment[] {
     const { status, from, to, view, order = 'desc' } = filters;
-    const clientId = can(account, 'appointments.read') ? filters.clientId : account.id;
+    const clientId = can(member, 'appointments.read') ? filters.clientId : member.account.id;
     const instant = now().toISOString();
     const isUpcoming = (appointment: Appointment) =>
       appointment.status === 'PENDING' &&
       addMinutes(appointment.start, appointment.duration) > instant;
     const sign = order === 'asc' ? 1 : -1;
-    return appointments
+    return member.own.appointments
       .filter(
         (appointment) =>
           (!clientId || appointment.clientId === clientId) &&
@@ -227,12 +269,15 @@ export function createMockServer(options: Options = {}) {
 
       signUp: (data: SignUpData) =>
         send(() => {
+          if (!data.businessCode?.trim()) throw new AppError('VALIDATION');
+          const business = businessByCode(data.businessCode);
           const email = data.email.trim().toLowerCase();
           if (accounts.some((account) => account.email === email))
             throw new AppError('EMAIL_IN_USE');
           const account: Account = {
             id: newId('client'),
             role: 'CLIENT',
+            businessId: business.id,
             name: data.name.trim(),
             email,
             password: data.password,
@@ -254,47 +299,52 @@ export function createMockServer(options: Options = {}) {
         }),
     },
 
+    businesses: {
+      /** Public: it is what tells people where they are about to sign up. */
+      findByCode: (code: string) => send(() => businessByCode(code)),
+    },
+
     services: {
       list: (token: Token, { includeInactive = false }: ServiceFilters) =>
         send(() => {
-          const account = authorize(token, 'services.read');
-          const viewAll = includeInactive && can(account, 'services.write');
-          return services.filter(({ active }) => active || viewAll);
+          const member = authorize(token, 'services.read');
+          const viewAll = includeInactive && can(member, 'services.write');
+          return member.own.services.filter(({ active }) => active || viewAll);
         }),
 
       get: (token: Token, id: string) =>
         send(() => {
-          const account = authorize(token, 'services.read');
-          const service = findById(services, id);
-          if (!service.active && !can(account, 'services.write')) throw new AppError('NOT_FOUND');
+          const member = authorize(token, 'services.read');
+          const service = findById(member.own.services, id);
+          if (!service.active && !can(member, 'services.write')) throw new AppError('NOT_FOUND');
           return service;
         }),
 
       create: (token: Token, data: ServiceData) =>
         send(() => {
-          authorize(token, 'services.write');
+          const { own } = authorize(token, 'services.write');
           const service: Service = { ...data, id: newId('service') };
-          services = [service, ...services];
+          own.services = [service, ...own.services];
           return service;
         }),
 
       update: (token: Token, id: string, data: ServiceData) =>
         send(() => {
-          authorize(token, 'services.write');
-          const service: Service = { ...findById(services, id), ...data, id };
-          services = services.map((current) => (current.id === id ? service : current));
+          const { own } = authorize(token, 'services.write');
+          const service: Service = { ...findById(own.services, id), ...data, id };
+          own.services = own.services.map((current) => (current.id === id ? service : current));
           return service;
         }),
 
       remove: (token: Token, id: string) =>
         send((): { result: RemovalResult } => {
-          authorize(token, 'services.write');
-          findById(services, id);
-          if (appointments.some(({ serviceId }) => serviceId === id)) {
-            services = services.map((s) => (s.id === id ? { ...s, active: false } : s));
+          const { own } = authorize(token, 'services.write');
+          findById(own.services, id);
+          if (own.appointments.some(({ serviceId }) => serviceId === id)) {
+            own.services = own.services.map((s) => (s.id === id ? { ...s, active: false } : s));
             return { result: 'DEACTIVATED' };
           }
-          services = services.filter((service) => service.id !== id);
+          own.services = own.services.filter((service) => service.id !== id);
           return { result: 'DELETED' };
         }),
     },
@@ -302,20 +352,21 @@ export function createMockServer(options: Options = {}) {
     appointments: {
       list: (token: Token, filters: AppointmentFilters) =>
         send(() => {
-          const account = authorize(token, 'appointments.read', 'appointments.own.read');
-          const page = paginate(filterAppointments(account, filters), filters.page);
-          return { ...page, items: page.items.map(withDetails) };
+          const member = authorize(token, 'appointments.read', 'appointments.own.read');
+          const page = paginate(filterAppointments(member, filters), filters.page);
+          return { ...page, items: page.items.map((item) => withDetails(member.own, item)) };
         }),
 
       get: (token: Token, id: string) =>
         send(() => {
-          const account = authorize(token, 'appointments.read', 'appointments.own.read');
-          return withDetails(visibleAppointment(account, id));
+          const member = authorize(token, 'appointments.read', 'appointments.own.read');
+          return withDetails(member.own, visibleAppointment(member, id));
         }),
 
       create: (token: Token, { serviceId, start, description }: NewAppointment) =>
         send(() => {
-          const account = authorize(token, 'appointments.own.create');
+          const { account, own } = authorize(token, 'appointments.own.create');
+          const { appointments, businessHours } = own;
           // The first answer may have been lost on the way: asking again is not a conflict.
           const repeated = appointments.find(
             (appointment) =>
@@ -324,8 +375,8 @@ export function createMockServer(options: Options = {}) {
               appointment.start === start &&
               appointment.status === 'PENDING',
           );
-          if (repeated) return withDetails(repeated);
-          const { duration, price } = bookableService(serviceId);
+          if (repeated) return withDetails(own, repeated);
+          const { duration, price } = bookableService(own, serviceId);
           validateSchedule({ start, duration }, { appointments, businessHours, now: now() });
           const date = now().toISOString();
           const appointment: Appointment = {
@@ -342,54 +393,57 @@ export function createMockServer(options: Options = {}) {
             updatedAt: date,
             history: [{ date, action: 'CREATED', author: account.name, detail: null }],
           };
-          appointments = [...appointments, appointment];
-          return withDetails(appointment);
+          own.appointments = [...appointments, appointment];
+          return withDetails(own, appointment);
         }),
 
       edit: (token: Token, id: string, changes: Partial<NewAppointment>) =>
         send(() => {
-          const { name: author } = authorize(token, 'appointments.write');
+          const { account, own } = authorize(token, 'appointments.write');
+          const { appointments, businessHours } = own;
           const appointment = findById(appointments, id);
           const changesService =
             changes.serviceId !== undefined && changes.serviceId !== appointment.serviceId;
-          const service = changesService ? bookableService(changes.serviceId!) : null;
+          const service = changesService ? bookableService(own, changes.serviceId!) : null;
           const complete = service
             ? { ...changes, duration: service.duration, price: service.price }
             : changes;
-          const edited = editAppointment(appointment, complete, { author, now: now() });
+          const edited = editAppointment(appointment, complete, {
+            author: account.name,
+            now: now(),
+          });
           const changesSchedule =
             edited.start !== appointment.start || edited.duration !== appointment.duration;
           if (changesSchedule)
             validateSchedule(edited, { appointments, businessHours, now: now() });
-          return saveAppointment(edited);
+          return saveAppointment(own, edited);
         }),
 
       complete: (token: Token, id: string) =>
         send(() => {
-          const { name: author } = authorize(token, 'appointments.write');
-          return saveAppointment(
-            completeAppointment(findById(appointments, id), { author, now: now() }),
-          );
+          const { account, own } = authorize(token, 'appointments.write');
+          const context = { author: account.name, now: now() };
+          return saveAppointment(own, completeAppointment(findById(own.appointments, id), context));
         }),
 
       cancel: (token: Token, id: string, reason: string) =>
         send(() => {
-          const account = authorize(token, 'appointments.write', 'appointments.own.cancel');
-          const context = { author: account.name, now: now(), reason };
-          return saveAppointment(cancelAppointment(visibleAppointment(account, id), context));
+          const member = authorize(token, 'appointments.write', 'appointments.own.cancel');
+          const context = { author: member.account.name, now: now(), reason };
+          return saveAppointment(
+            member.own,
+            cancelAppointment(visibleAppointment(member, id), context),
+          );
         }),
 
-      businessHours: (token: Token) =>
-        send(() => {
-          authenticate(token);
-          return businessHours;
-        }),
+      businessHours: (token: Token) => send(() => authenticate(token).own.businessHours),
 
       availability: (token: Token, { day, serviceId, excludeAppointmentId }: AvailabilityQuery) =>
         send(() => {
-          const account = authorize(token, 'appointments.own.create', 'appointments.write');
+          const member = authorize(token, 'appointments.own.create', 'appointments.write');
+          const { services, appointments, businessHours } = member.own;
           const service = findById(services, serviceId);
-          const edited = excludeAppointmentId && visibleAppointment(account, excludeAppointmentId);
+          const edited = excludeAppointmentId && visibleAppointment(member, excludeAppointmentId);
           // An appointment keeps its own duration until it changes service.
           const keepsService = edited && edited.serviceId === serviceId;
           if (!keepsService && !service.active) throw new AppError('SERVICE_INACTIVE');
@@ -408,9 +462,8 @@ export function createMockServer(options: Options = {}) {
     clients: {
       list: (token: Token, { search = '', page }: ClientFilters) =>
         send(() => {
-          authorize(token, 'clients.read');
-          const found = accounts
-            .filter(({ role }) => role === 'CLIENT')
+          const { own } = authorize(token, 'clients.read');
+          const found = clientsOf(own)
             .filter((c) => matches(`${c.name} ${c.email} ${c.phone}`, search))
             .sort((a, b) => a.name.localeCompare(b.name, 'es'))
             .map(asClient);
@@ -419,12 +472,11 @@ export function createMockServer(options: Options = {}) {
 
       get: (token: Token, id: string) =>
         send((): ClientDetails => {
-          authorize(token, 'clients.read');
-          const account = findById(accounts, id);
-          if (account.role !== 'CLIENT') throw new AppError('NOT_FOUND');
+          const { own } = authorize(token, 'clients.read');
+          const account = findById(clientsOf(own), id);
           // One can be completed ahead of time: it becomes a visit when its hour comes.
           const instant = now().toISOString();
-          const visits = appointments
+          const visits = own.appointments
             .filter(
               ({ clientId, status, start }) =>
                 clientId === id && status === 'COMPLETED' && start <= instant,
@@ -442,8 +494,8 @@ export function createMockServer(options: Options = {}) {
     dashboard: {
       get: (token: Token, { from, to, grouping }: SummaryQuery) =>
         send((): AppointmentsSummary => {
-          const account = authorize(token, 'dashboard.read');
-          const inPeriod = filterAppointments(account, { from, to });
+          const member = authorize(token, 'dashboard.read');
+          const inPeriod = filterAppointments(member, { from, to });
           const totals: StatusCounts = { completed: 0, pending: 0, canceled: 0 };
           const points = new Map<number, SeriesPoint>();
           for (const appointment of inPeriod) {
@@ -464,11 +516,11 @@ export function createMockServer(options: Options = {}) {
     },
 
     account: {
-      get: (token: Token) => send(() => toProfile(authorize(token, 'account.read'))),
+      get: (token: Token) => send(() => toProfile(authorize(token, 'account.read').account)),
 
       update: (token: Token, data: ProfileData) =>
         send(() => {
-          const account = authorize(token, 'account.write');
+          const { account } = authorize(token, 'account.write');
           const { name, phone, photo, birthDate } = data;
           Object.assign(account, { name, phone, photo, birthDate });
           return toProfile(account);
@@ -476,11 +528,7 @@ export function createMockServer(options: Options = {}) {
     },
 
     faq: {
-      list: (token: Token) =>
-        send(() => {
-          authorize(token, 'faq.read');
-          return FAQ_ITEMS;
-        }),
+      list: (token: Token) => send(() => authorize(token, 'faq.read').own.faq),
     },
 
     images: {

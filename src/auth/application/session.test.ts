@@ -8,11 +8,20 @@ const access: PermissionsResponse = {
   user: { id: 'u1', name: 'Ana', email: 'ana@correo.co', phone: '300', photo: null },
   roles: ['CLIENT'],
   permissions: ['faq.read', 'root.all'],
+  business: {
+    id: 'b1',
+    code: 'SPA-ROSA',
+    name: 'Spa Rosa',
+    tagline: '',
+    logo: null,
+    theme: { mode: 'LIGHT', primary: '#db2777', onPrimary: '#ffffff' },
+  },
 };
 
 function prepare({ saved = null as string | null, permissions = async () => access } = {}) {
   let token = saved;
-  const onSignOut = jest.fn();
+  const clearData = jest.fn();
+  const business = { restore: jest.fn(async () => {}), remember: jest.fn() };
   const session = createSession({
     auth: {
       signIn: async () => ({ ...access, token: 'nuevo' }),
@@ -27,9 +36,10 @@ function prepare({ saved = null as string | null, permissions = async () => acce
       save: async (value) => void (token = value),
       clear: async () => void (token = null),
     },
-    onSignOut,
+    business,
+    clearData,
   });
-  return { session, onSignOut, savedToken: () => token };
+  return { session, clearData, business, savedToken: () => token };
 }
 
 beforeEach(() => credentials.set(null));
@@ -81,16 +91,17 @@ it('if the network fails it keeps the token to retry', async () => {
 });
 
 it('signing in saves the token; signing out clears everything even if the network fails', async () => {
-  const { session, savedToken, onSignOut } = prepare();
+  const { session, savedToken, clearData } = prepare();
   await session.getState().signIn({ email: 'a', password: 'b' });
   expect(session.getState().status).toBe('active');
   expect(savedToken()).toBe('nuevo');
+  clearData.mockClear();
 
   await session.getState().signOut();
   expect(session.getState()).toMatchObject({ status: 'anonymous', user: null, permissions: null });
   expect(savedToken()).toBeNull();
   expect(credentials.token()).toBeNull();
-  expect(onSignOut).toHaveBeenCalledTimes(1);
+  expect(clearData).toHaveBeenCalledTimes(1);
 });
 
 it('an account that cannot open its session can still sign out', async () => {
@@ -107,6 +118,39 @@ it('an account that cannot open its session can still sign out', async () => {
   expect(savedToken()).toBeNull();
 });
 
+describe('the business of the account', () => {
+  it('is known before the session is active, so the screens open with its colors', async () => {
+    const { session, business } = prepare({ saved: 'viejo' });
+    business.remember.mockImplementation(() => {
+      expect(session.getState().status).not.toBe('active');
+    });
+    await session.getState().restore();
+    await session.getState().signOut();
+    await session.getState().signIn({ email: 'a', password: 'b' });
+    expect(business.remember.mock.calls).toEqual([[access.business], [access.business]]);
+  });
+
+  it('shows the last one while the backend answers', async () => {
+    const { session, business } = prepare({
+      saved: 'viejo',
+      permissions: async () => {
+        expect(business.restore).toHaveBeenCalledTimes(1);
+        throw new AppError('NETWORK');
+      },
+    });
+    await session.getState().restore();
+    expect(session.getState().status).toBe('error');
+    expect(business.remember).not.toHaveBeenCalled();
+  });
+
+  it('signing in clears what the previous person may have left in memory', async () => {
+    const { session, clearData } = prepare();
+    clearData.mockImplementation(() => expect(session.getState().status).not.toBe('active'));
+    await session.getState().signIn({ email: 'a', password: 'b' });
+    expect(clearData).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('refresh', () => {
   async function active(next: () => Promise<PermissionsResponse>) {
     let answer = async () => access;
@@ -117,12 +161,18 @@ describe('refresh', () => {
   }
 
   it('applies the permissions that changed, without going through loading', async () => {
-    const { session } = await active(async () => ({ ...access, permissions: ['account.read'] }));
+    const renamed = { ...access.business, name: 'Spa Rosa Norte' };
+    const { session, business } = await active(async () => ({
+      ...access,
+      permissions: ['account.read'],
+      business: renamed,
+    }));
     const states: string[] = [];
     session.subscribe(({ status }) => states.push(status));
     await session.getState().refresh();
     expect(session.getState().permissions).toEqual(['account.read']);
     expect(states).toEqual(['active']);
+    expect(business.remember).toHaveBeenLastCalledWith(renamed);
   });
 
   it('keeps the session as it was if the network fails', async () => {
@@ -144,11 +194,13 @@ describe('refresh', () => {
 
   it('ignores an answer that arrives after signing out', async () => {
     let respond: (response: PermissionsResponse) => void = () => {};
-    const { session } = await active(() => new Promise((resolve) => (respond = resolve)));
+    const { session, business } = await active(() => new Promise((resolve) => (respond = resolve)));
+    business.remember.mockClear();
     const refreshing = session.getState().refresh();
     await session.getState().signOut();
     respond(access);
     await refreshing;
+    expect(business.remember).not.toHaveBeenCalled();
     expect(session.getState()).toMatchObject({ status: 'anonymous', permissions: null });
   });
 

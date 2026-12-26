@@ -17,7 +17,7 @@ export function DevPanel() {
   const notices = useNotices();
   if (!tools) return null;
   const { signInAs, changing, networkDown, simulateFailure } = tools;
-  const signIn = (who: 'admin' | 'client') => signInAs(who).catch(notices.error);
+  const signIn = (who: Parameters<typeof signInAs>[0]) => signInAs(who).catch(notices.error);
 
   return (
     <AppCard variant="secondary" className="gap-4">
@@ -39,6 +39,20 @@ export function DevPanel() {
           size="md"
           disabled={changing}
           onPress={() => signIn('client')}
+        />
+        <AppButton
+          text={t.signInAsSpaAdmin}
+          variant="outline"
+          size="md"
+          disabled={changing}
+          onPress={() => signIn('spaAdmin')}
+        />
+        <AppButton
+          text={t.signInAsSpaClient}
+          variant="outline"
+          size="md"
+          disabled={changing}
+          onPress={() => signIn('spaClient')}
         />
       </View>
       <View className="min-h-12 flex-row items-center justify-between">

@@ -5,7 +5,7 @@ import type { Service } from '@/services/domain/service';
 const uri = (resource: ImageRequireSource) => Image.resolveAssetSource(resource)?.uri ?? null;
 
 // Metro bundles local images through require.
-export const createServices = (): Service[] => [
+export const createBarbershopServices = (): Service[] => [
   {
     id: 'service-1',
     name: 'Corte clásico',
@@ -59,6 +59,46 @@ export const createServices = (): Service[] => [
     image: uri(require('@/assets/images/services/kids-cut.png')),
     duration: 30,
     price: 25000,
+    active: true,
+  },
+];
+
+/** Without images, to see how a service looks when it has none. */
+export const createSpaServices = (): Service[] => [
+  {
+    id: 'spa-service-1',
+    name: 'Masaje relajante',
+    description: 'Cuerpo completo, con aceites tibios y presión suave.',
+    image: null,
+    duration: 60,
+    price: 120000,
+    active: true,
+  },
+  {
+    id: 'spa-service-2',
+    name: 'Limpieza facial',
+    description: 'Limpieza profunda, exfoliación e hidratación según tu tipo de piel.',
+    image: null,
+    duration: 60,
+    price: 90000,
+    active: true,
+  },
+  {
+    id: 'spa-service-3',
+    name: 'Manicure',
+    description: 'Limado, cutícula y esmaltado tradicional.',
+    image: null,
+    duration: 45,
+    price: 35000,
+    active: true,
+  },
+  {
+    id: 'spa-service-4',
+    name: 'Piedras calientes',
+    description: 'Masaje de espalda y piernas con piedras volcánicas.',
+    image: null,
+    duration: 90,
+    price: 160000,
     active: true,
   },
 ];

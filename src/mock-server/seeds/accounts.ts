@@ -2,57 +2,38 @@ import type { Client } from '@/clients/domain/client';
 import { combineDayAndTime, addDays, type DayKey } from '@/shared/utils/dates';
 
 import type { MockRole } from '../roles';
+import type { BusinessSeed } from './businesses';
 import { createRandom } from './random';
 
 export interface Account extends Client {
   role: MockRole;
+  businessId: string;
   password: string;
 }
 
 export const TEST_ACCOUNTS = {
   admin: { email: 'admin@demo.co', password: 'Admin123' },
   client: { email: 'cliente@demo.co', password: 'Cliente123' },
+  spaAdmin: { email: 'admin.spa@demo.co', password: 'Admin123' },
+  spaClient: { email: 'cliente.spa@demo.co', password: 'Cliente123' },
 };
-
-const NAMES = [
-  'Andrés Molina',
-  'Laura Gómez',
-  'Santiago Peña',
-  'Camila Restrepo',
-  'Julián Cárdenas',
-  'Mateo Suárez',
-  'Valentina Ortiz',
-  'Felipe Navarro',
-  'Óscar Benavides',
-  'Daniela Quintero',
-  'Sebastián Mejía',
-  'Nicolás Arango',
-  'Paula Cifuentes',
-  'Ricardo Salcedo',
-  'Tomás Echeverri',
-  'Manuela Zapata',
-  'Hernán Bautista',
-  'Iván Castellanos',
-  'Gabriel Londoño',
-  'Mariana Duque',
-  'Esteban Rojas',
-  'Cristian Vargas',
-  'Sara Montoya',
-  'Álvaro Pineda',
-];
 
 const NOTES = [
   '',
   '',
-  'Prefiere tijera, no máquina.',
+  'Prefiere que lo atiendan temprano.',
   'Alergia a productos con fragancia.',
   'Suele llegar 10 minutos antes.',
   '',
 ];
 
-export function createAccounts(today: DayKey): Account[] {
+/** Everyone in a business. */
+export function createAccounts(
+  { business, idPrefix, people, testAccounts }: BusinessSeed,
+  today: DayKey,
+): Account[] {
   const random = createRandom(11);
-  const clients = NAMES.map((name, index): Account => {
+  const clients = people.clients.map((name, index): Account => {
     const isDemo = index === 0;
     const user = name
       .normalize('NFD')
@@ -62,11 +43,12 @@ export function createAccounts(today: DayKey): Account[] {
     const month = String(random.integer(1, 12)).padStart(2, '0');
     const day = String(random.integer(1, 28)).padStart(2, '0');
     return {
-      id: `client-${index + 1}`,
+      id: `${idPrefix}client-${index + 1}`,
       role: 'CLIENT',
+      businessId: business.id,
       name,
-      email: isDemo ? TEST_ACCOUNTS.client.email : `${user}@correo.co`,
-      password: TEST_ACCOUNTS.client.password,
+      email: isDemo ? testAccounts.client.email : `${user}@correo.co`,
+      password: testAccounts.client.password,
       phone: `30${random.integer(0, 9)}${random.integer(1000000, 9999999)}`,
       photo: null,
       birthDate: `${random.integer(1968, 2006)}-${month}-${day}`,
@@ -75,10 +57,11 @@ export function createAccounts(today: DayKey): Account[] {
     };
   });
   const admin: Account = {
-    id: 'admin-1',
+    id: `${idPrefix}admin-1`,
     role: 'ADMIN',
-    name: 'Carolina Duarte',
-    ...TEST_ACCOUNTS.admin,
+    businessId: business.id,
+    name: people.admin,
+    ...testAccounts.admin,
     phone: '3105550101',
     photo: null,
     birthDate: null,

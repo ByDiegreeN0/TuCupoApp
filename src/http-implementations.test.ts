@@ -4,6 +4,7 @@ import { API_URL, answer, request } from '@/shared/testing/apiMode';
 import { accountRepository } from '@/account/infrastructure/repository';
 import { appointmentRepository } from '@/appointments/infrastructure/repository';
 import { authService, permissionsService } from '@/auth/infrastructure/services';
+import { businessRepository } from '@/business/infrastructure/repository';
 import { clientRepository } from '@/clients/infrastructure/repository';
 import { dashboardRepository } from '@/dashboard/infrastructure/repository';
 import { faqRepository } from '@/faq/infrastructure/repository';
@@ -26,7 +27,7 @@ beforeEach(() => {
 });
 
 const signIn = { email: 'ana@correo.co', password: 'Clave123' };
-const signUp = { ...signIn, name: 'Ana Ruiz', phone: '3001234567' };
+const signUp = { ...signIn, name: 'Ana Ruiz', phone: '3001234567', businessCode: 'SPA-ROSA' };
 const service = {
   name: 'Corte',
   description: '',
@@ -47,6 +48,9 @@ const routes: Record<string, [call: () => Promise<unknown>, body?: unknown]> = {
   'POST /auth/sign-up': [() => authService.signUp(signUp), signUp],
   'POST /auth/sign-out': [() => authService.signOut()],
   'GET /auth/permissions': [() => permissionsService.get()],
+
+  'GET /businesses/SPA-ROSA': [() => businessRepository.findByCode('SPA-ROSA')],
+  'GET /businesses/a%2Fb%20c': [() => businessRepository.findByCode('a/b c')],
 
   'GET /services': [() => serviceRepository.list({})],
   'GET /services?includeInactive=true': [() => serviceRepository.list({ includeInactive: true })],

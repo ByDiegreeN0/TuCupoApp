@@ -53,6 +53,7 @@ describe('authentication', () => {
       email: 'ana@correo.co',
       phone: '3001234567',
       password: 'secreta1',
+      businessCode: 'BARBERIA-CENTRAL',
     };
     expect((await auth.signUp(data)).roles).toEqual(['CLIENT']);
     expect(await codeOf(auth.signUp(data))).toBe('EMAIL_IN_USE');
@@ -128,6 +129,7 @@ describe('appointments', () => {
       email: 'ana@correo.co',
       phone: '3001234567',
       password: 'secreta1',
+      businessCode: 'BARBERIA-CENTRAL',
     });
     const data = {
       serviceId: service.id,
@@ -341,6 +343,126 @@ describe('clients and dashboard', () => {
   });
 });
 
+describe('several businesses', () => {
+  const signUp = {
+    name: 'Ana Ríos',
+    email: 'ana@correo.co',
+    phone: '3001234567',
+    password: 'secreta1',
+  };
+
+  async function prepareBoth() {
+    const { mockServer, admin, client, service } = await prepare();
+    const spaAdmin = (await mockServer.auth.signIn(TEST_ACCOUNTS.spaAdmin)).token;
+    const spaClient = (await mockServer.auth.signIn(TEST_ACCOUNTS.spaClient)).token;
+    const [spaService] = await mockServer.services.list(spaClient, {});
+    const [appointment] = (await mockServer.appointments.list(admin, { status: 'PENDING' })).items;
+    return {
+      mockServer,
+      admin,
+      client,
+      service,
+      spaAdmin,
+      spaClient,
+      spaService: spaService!,
+      appointment: appointment!,
+    };
+  }
+
+  it('finds a business by its code, ignoring case and spaces around it', async () => {
+    const { businesses } = newServer();
+    expect(await businesses.findByCode(' spa-rosa ')).toMatchObject({
+      code: 'SPA-ROSA',
+      name: 'Spa Rosa',
+      theme: { mode: 'LIGHT', primary: '#db2777', onPrimary: '#ffffff' },
+    });
+    expect(await codeOf(businesses.findByCode('NO-EXISTE'))).toBe('NOT_FOUND');
+  });
+
+  it('says which business the account belongs to', async () => {
+    const { mockServer, admin, spaClient } = await prepareBoth();
+    expect((await mockServer.auth.permissions(admin)).business.code).toBe('BARBERIA-CENTRAL');
+    expect((await mockServer.auth.permissions(spaClient)).business.code).toBe('SPA-ROSA');
+  });
+
+  it('signs up in the business of the code, which is checked before the email', async () => {
+    const { mockServer, admin, spaAdmin } = await prepareBoth();
+    const { auth, clients } = mockServer;
+    const taken = { ...signUp, email: TEST_ACCOUNTS.client.email };
+    expect(await codeOf(auth.signUp({ ...taken, businessCode: ' ' }))).toBe('VALIDATION');
+    expect(await codeOf(auth.signUp({ ...taken, businessCode: 'NO-EXISTE' }))).toBe('NOT_FOUND');
+    // The email is unique among all of them, not per business.
+    expect(await codeOf(auth.signUp({ ...taken, businessCode: 'SPA-ROSA' }))).toBe('EMAIL_IN_USE');
+
+    const { business } = await auth.signUp({ ...signUp, businessCode: 'spa-rosa' });
+    expect(business.code).toBe('SPA-ROSA');
+    expect((await clients.list(spaAdmin, { search: signUp.email })).total).toBe(1);
+    expect((await clients.list(admin, { search: signUp.email })).total).toBe(0);
+  });
+
+  it('the lists of one have nothing of the other', async () => {
+    const { mockServer, admin, spaAdmin, client, spaClient } = await prepareBoth();
+    const range = { from: '2026-01-01T05:00:00.000Z', to: '2027-12-31T05:00:00.000Z' };
+    const seenBy = async (administrator: string, someClient: string) => {
+      const appointments = await mockServer.appointments.list(administrator, range);
+      const summary = await mockServer.dashboard.get(administrator, {
+        ...range,
+        grouping: 'MONTH',
+      });
+      expect(summary.totals.booked).toBe(appointments.total);
+      return [
+        ...appointments.items,
+        ...(await mockServer.clients.list(administrator, {})).items,
+        ...(await mockServer.services.list(administrator, { includeInactive: true })),
+        ...(await mockServer.faq.list(someClient)),
+      ].map(({ id }) => id);
+    };
+    const barbershop = await seenBy(admin, client);
+    const spa = await seenBy(spaAdmin, spaClient);
+    expect(barbershop.length).toBeGreaterThan(20);
+    expect(spa.length).toBeGreaterThan(20);
+    expect(spa.filter((id) => barbershop.includes(id))).toEqual([]);
+  });
+
+  it('what belongs to the other does not exist, not even for administration', async () => {
+    const { mockServer, spaAdmin, spaClient, spaService, service, appointment } =
+      await prepareBoth();
+    const { appointments, clients, services } = mockServer;
+    const { id: _id, ...data } = service;
+    const start = combineDayAndTime('2027-02-02', '10:00');
+    const query = { day: '2027-02-02', serviceId: spaService.id };
+    const { id } = appointment;
+
+    const attempts = {
+      service: services.get(spaAdmin, service.id),
+      updateService: services.update(spaAdmin, service.id, data),
+      removeService: services.remove(spaAdmin, service.id),
+      client: clients.get(spaAdmin, appointment.clientId),
+      appointment: appointments.get(spaAdmin, id),
+      edit: appointments.edit(spaAdmin, id, { description: '' }),
+      complete: appointments.complete(spaAdmin, id),
+      cancel: appointments.cancel(spaAdmin, id, ''),
+      book: appointments.create(spaClient, { serviceId: service.id, start, description: '' }),
+      availability: appointments.availability(spaClient, { ...query, serviceId: service.id }),
+      exclude: appointments.availability(spaAdmin, { ...query, excludeAppointmentId: id }),
+    };
+    for (const [name, attempt] of Object.entries(attempts)) {
+      expect([name, await codeOf(attempt)]).toEqual([name, 'NOT_FOUND']);
+    }
+    const { total } = await appointments.list(spaAdmin, { clientId: appointment.clientId });
+    expect(total).toBe(0);
+  });
+
+  it('each one has its own agenda: the same hour can be booked in both', async () => {
+    const { mockServer, client, spaClient, service, spaService } = await prepareBoth();
+    const start = combineDayAndTime('2027-02-02', '10:00');
+    const { create } = mockServer.appointments;
+    await create(client, { serviceId: service.id, start, description: '' });
+    const booking = create(spaClient, { serviceId: spaService.id, start, description: '' });
+    expect(await codeOf(booking)).toBe('NO_ERROR');
+  });
+});
+
 describe('mock network', () => {
   it('fails with NETWORK on request and recovers afterwards', async () => {
     const { mockServer, client } = await prepare();
@@ -358,22 +480,26 @@ describe('mock network', () => {
   });
 });
 
-it('the seed respects business hours and has no overlaps', async () => {
-  const { mockServer, admin } = await prepare();
-  const businessHours = await mockServer.appointments.businessHours(admin);
-  const appointments = [];
-  for (let page = 1; ; page += 1) {
-    const response = await mockServer.appointments.list(admin, { page, order: 'asc' });
-    appointments.push(...response.items);
-    if (appointments.length >= response.total) break;
-  }
-  const active = appointments.filter(({ status }) => status !== 'CANCELED');
-  expect(active.length).toBeGreaterThan(100);
-  expect(appointments.every((c) => isWithinBusinessHours(c.start, c.duration, businessHours))).toBe(
-    true,
-  );
-  const overlaps = active.filter(
-    (appointment, i) => active[i + 1] && intervalsOverlap(appointment, active[i + 1]!),
-  );
-  expect(overlaps).toEqual([]);
-});
+it.each(['admin', 'spaAdmin'] as const)(
+  'the seed of %s fits its hours and has no overlaps',
+  async (who) => {
+    const mockServer = newServer();
+    const admin = (await mockServer.auth.signIn(TEST_ACCOUNTS[who])).token;
+    const businessHours = await mockServer.appointments.businessHours(admin);
+    const appointments = [];
+    for (let page = 1; ; page += 1) {
+      const response = await mockServer.appointments.list(admin, { page, order: 'asc' });
+      appointments.push(...response.items);
+      if (appointments.length >= response.total) break;
+    }
+    const active = appointments.filter(({ status }) => status !== 'CANCELED');
+    expect(active.length).toBeGreaterThan(100);
+    expect(
+      appointments.every((c) => isWithinBusinessHours(c.start, c.duration, businessHours)),
+    ).toBe(true);
+    const overlaps = active.filter(
+      (appointment, i) => active[i + 1] && intervalsOverlap(appointment, active[i + 1]!),
+    );
+    expect(overlaps).toEqual([]);
+  },
+);

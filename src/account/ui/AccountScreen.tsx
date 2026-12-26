@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { Can, DevPanel, useSession } from '@/auth';
+import { BusinessCodeCard } from '@/business';
 import { texts } from '@/shared/texts/es';
 import { formatDate } from '@/shared/utils/dates';
 import { FadeInView } from '@/shared/ui/FadeInView';
@@ -32,6 +33,10 @@ export function AccountScreen() {
         <QueryState query={useProfile()} skeleton={<CardsSkeleton count={1} height="h-80" />}>
           {(profile) => <Data profile={profile} />}
         </QueryState>
+        {/* Whoever looks after the clients is the one who invites them. */}
+        <Can permission="clients.read">
+          <BusinessCodeCard />
+        </Can>
         {/* Outside the query state: signing out is always possible, even if the network fails. */}
         <AppButton
           text={t.signOut}
