@@ -45,6 +45,7 @@ Cada fase se cierra con chequeo de tipos, lint, pruebas, arranque de la app en e
 - **Desarrollo en inglés.** Carpetas, archivos, código, comentarios, pruebas, códigos de error y contrato de la API están en inglés. Siguen en español los textos de la app, los datos de ejemplo y estos documentos.
 - **Pestaña de preguntas en `/questions`.** El módulo es `faq`, pero al volver desde un enlace Expo Router abre la pestaña con el nombre de archivo más corto, y debe ser `home`. Lo vigila `src/app-routes.test.tsx`.
 - **Docker solo para desarrollo.** `compose.yaml` ejecuta el servidor de Expo. Copia los cambios al contenedor (`--watch`) en vez de compartir la carpeta, porque en Windows Metro no detecta cambios en carpetas compartidas. Cuando exista el backend, se agrega ahí como otro servicio.
+- **`package-lock.json` incluye las piezas de Linux.** npm puede anotar solo las de Windows cuando ya existe `node_modules`, y entonces Docker falla con `Cannot find module …linux-x64-gnu.node`. Se arregla en el lockfile: borrar las entradas del paquete afectado y ejecutar `npm install --package-lock-only`, no con cambios en el `Dockerfile`.
 - **Panel de desarrollo.** El selector de usuario y la falla de red simulada solo existen en desarrollo y con datos simulados.
 - **Subida de imágenes.** El `fetch` de Expo 58 no acepta el formato `{ uri, name, type }` de React Native. La guía del backend usa `File` de `expo-file-system`.
 - **Pruebas.** En `jestSetup.ts` se sustituyen el teclado, el almacén seguro y una función de `react-native-worklets` que no existe fuera del teléfono.
@@ -97,6 +98,7 @@ Elegí la opción más simple y reversible en cada caso. Confírmalas o cámbial
 - **Paletas de arranque:** antes de los varios negocios, las tres de entonces se recorrieron con los dos usuarios. La roja se comparó píxel a píxel con la versión anterior: solo cambió el tono claro de las franjas, de `#f7f2f0` a `#f3e7dd`, el mismo del logo.
 - **Conexión con el backend real** (`MobileIA Backend`, en Django). Después de la auditoría se repitieron agendar en el último día permitido, editar, cancelar, volver del segundo plano y el aviso de demasiados intentos. Como cliente: iniciar sesión, agendar, el choque de dos personas por la misma hora, cancelar, cambiar la foto, y cerrar y reabrir la app. Como administración: panel, buscar un cliente, editar y completar una cita, y crear un servicio con foto.
 - **Mismo formato que el servidor simulado.** Con un programa aparte se comparó cada respuesta del backend con la del servidor simulado: mismos campos, tipos y códigos de error, también después de la auditoría.
+- **Docker** (26 de diciembre de 2026, Windows): la imagen se construye, la app abre en el emulador con los dos usuarios y datos simulados, un cambio guardado llega solo, y las pruebas pasan dentro del contenedor.
 - **Correcciones de la auditoría** (26 de diciembre de 2026, datos simulados y paleta rosada clara), con los dos usuarios: aviso al no poder actualizar y su «Reintentar», volver de segundo plano, error al final de una lista, sesión que no se puede abrir, agendar y editar hasta el día 90, «Ir al inicio» y el mensaje de demasiados intentos. Los errores se provocaron desde el depurador, no con el backend real.
 
 ## Pendiente
@@ -107,7 +109,6 @@ Elegí la opción más simple y reversible en cada caso. Confírmalas o cámbial
 - **Backend.** Las implementaciones HTTP ya existen. Falta usarlo desde un teléfono y publicarlo en un servidor. Ver [CONNECT_BACKEND.md](CONNECT_BACKEND.md).
 - **Publicación.** Íconos finales, identificadores, políticas de privacidad, cuentas de las tiendas, eliminar la cuenta desde la app (lo exigen Apple y Google) y consentimiento de datos personales al registrarse.
 - **Fallas de QA.** De las 16 de [QA_REPORT.md](QA_REPORT.md) están corregidas 15: F-01 (precio con decimales), F-02 (calendario con la letra al máximo), F-03 (doble toque), F-04 («Ir al inicio»), F-05 (última visita futura), F-06 (servicio que ya no se ofrece), F-07 (servicio duplicado) y las bajas F-08 a F-14 y F-16. F-15 no era una falla: el lector de pantalla no lee la lupa.
-- **Docker.** `docker compose config` valida el archivo, pero la imagen no se ha construido.
 
 ### Ideas para después
 

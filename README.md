@@ -89,7 +89,7 @@ Ejecuta el servidor de desarrollo sin instalar Node. Docker no abre emuladores n
 
 4. Escanea el QR con Expo Go. Al guardar un archivo, la app se actualiza sola.
 
-Para detenerlo, `Ctrl + C`. No lo uses a la vez que `npm start`: ambos ocupan el puerto 8081. Para ejecutar las pruebas dentro del contenedor: `docker compose run --rm app npm test`.
+Para detenerlo, `Ctrl + C`. No lo uses a la vez que `npm start`: ambos ocupan el puerto 8081. Para ejecutar las pruebas dentro del contenedor: `docker compose run --rm -e EXPO_PUBLIC_DATA_SOURCE= app npm test` (la variable vacía evita que las pruebas usen el `api` de tu `.env`).
 
 ## Cambiar los colores
 
