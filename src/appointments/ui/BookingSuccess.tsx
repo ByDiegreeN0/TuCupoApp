@@ -4,7 +4,6 @@ import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { texts } from '@/shared/texts/es';
 import { toDayKey, formatRelativeDay, formatTime } from '@/shared/utils/dates';
 import { AppButton } from '@/shared/ui/AppButton';
-import { Stripes } from '@/shared/ui/Stripes';
 import { Icon } from '@/shared/ui/Icon';
 import { CheckIcon } from '@/shared/ui/icons';
 import { DURATION } from '@/shared/ui/motion';
@@ -20,7 +19,7 @@ interface Props {
   onExit: () => void;
 }
 
-/** End of the booking: the brand's seal appears, then the check mark and finally the details. */
+/** End of the booking: a ring in the business's color appears, then the check mark and finally the details. */
 export function BookingSuccess({ appointment, onView, onExit }: Props) {
   const day = formatRelativeDay(toDayKey(appointment.start), new Date()).toLowerCase();
   const spoken = /^(hoy|mañana)/.test(day) ? day : `el ${day}`;
@@ -29,9 +28,8 @@ export function BookingSuccess({ appointment, onView, onExit }: Props) {
       <View className="flex-1 items-center justify-center gap-2" accessibilityLiveRegion="polite">
         <Animated.View
           entering={ZoomIn.duration(DURATION.slow)}
-          className="mb-6 size-36 items-center justify-center overflow-hidden rounded-full"
+          className="mb-6 size-36 items-center justify-center rounded-full bg-accent"
         >
-          <Stripes className="absolute inset-0" />
           <View className="size-28 items-center justify-center rounded-full bg-background">
             <Animated.View entering={ZoomIn.duration(DURATION.slow).delay(DURATION.fast)}>
               <Icon icon={CheckIcon} tone="success" size={56} />

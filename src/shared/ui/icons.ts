@@ -24,6 +24,7 @@ export { default as DashboardIcon } from 'lucide-react-native/icons/chart-column
 export { default as PendingIcon } from 'lucide-react-native/icons/clock';
 export { default as FaqIcon } from 'lucide-react-native/icons/message-circle-question-mark';
 export { default as SignOutIcon } from 'lucide-react-native/icons/log-out';
-export { default as ServicesIcon } from 'lucide-react-native/icons/scissors';
+export { default as ServicesIcon } from 'lucide-react-native/icons/tag';
 export { default as OfflineIcon } from 'lucide-react-native/icons/wifi-off';
+export { default as ShareIcon } from 'lucide-react-native/icons/share-2';
 export { default as ShowIcon } from 'lucide-react-native/icons/eye';

@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { Icon } from '@/shared/ui/Icon';
 import { ServicesIcon } from '@/shared/ui/icons';
 
-/** The service's image, or the brand's scissors if it has none. The size is set with className. */
+/** The service's image, or a neutral icon if it has none. The size is set with className. */
 export function ServiceImage({ uri, className }: { uri: string | null; className: string }) {
   return (
     <View
