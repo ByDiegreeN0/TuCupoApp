@@ -1,0 +1,29 @@
+# What the image does not need. "docker compose watch" ignores the same files
+node_modules
+.expo
+.git
+dist
+web-build
+coverage
+ios
+android
+.vscode
+.idea
+.claude
+docs
+*.md
+*.log
+
+# Secrets never go into the image: compose.yaml reads .env when it starts
+.env
+.env.*
+*.pem
+*.key
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+credentials.json

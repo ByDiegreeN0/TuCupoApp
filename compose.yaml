@@ -1,0 +1,27 @@
+# Expo development server. Start it with: docker compose up --build --watch
+services:
+  app:
+    build: .
+    ports:
+      - '8081:8081'
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Address the phone uses to find this computer. Set HOST_IP in .env
+      REACT_NATIVE_PACKAGER_HOSTNAME: ${HOST_IP:-localhost}
+    # Keeps the terminal interactive, so Expo shows the QR code
+    stdin_open: true
+    tty: true
+    init: true
+    develop:
+      # Copies each change into the container. On Windows, Metro does not notice
+      # changes made through a shared folder.
+      watch:
+        - action: rebuild
+          path: package-lock.json
+        - action: sync
+          path: .
+          target: /app
+          ignore:
+            - package-lock.json
