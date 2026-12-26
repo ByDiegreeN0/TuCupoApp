@@ -12,14 +12,14 @@ import { HeroUINativeProvider, type HeroUINativeConfig } from 'heroui-native/pro
 import type { PropsWithChildren } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
-import { Uniwind } from 'uniwind';
+import { Uniwind, useUniwind } from 'uniwind';
 
 import { queryClient } from '@/shared/infrastructure/queryClient';
 import { THEME_MODE } from '@/shared/theme/mode';
 
 import { RefreshNotice } from './RefreshNotice';
 
-// The brand is always light or dark, whatever the phone's theme.
+// Each business is light or dark, whatever the phone's theme. This is how the app starts.
 Uniwind.setTheme(THEME_MODE);
 
 const config: HeroUINativeConfig = {
@@ -30,6 +30,7 @@ const config: HeroUINativeConfig = {
 };
 
 export function Providers({ children }: PropsWithChildren) {
+  const { theme } = useUniwind();
   // If a font fails, the system one is used: better than a blank screen.
   const [lists, error] = useFonts({
     Barlow_400Regular,
@@ -45,7 +46,7 @@ export function Providers({ children }: PropsWithChildren) {
       <KeyboardProvider statusBarTranslucent navigationBarTranslucent preserveEdgeToEdge>
         <QueryClientProvider client={queryClient}>
           <HeroUINativeProvider config={config}>
-            <StatusBar style={THEME_MODE === 'dark' ? 'light' : 'dark'} />
+            <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
             <RefreshNotice />
             {children}
           </HeroUINativeProvider>
