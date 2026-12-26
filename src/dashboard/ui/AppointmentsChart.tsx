@@ -111,6 +111,8 @@ export function AppointmentsChart({ series, period }: Props) {
               maxValue={max}
               noOfSections={sections}
               stepValue={step}
+              // With a maximum of one appointment the library writes "1.0".
+              formatYLabel={(label) => String(Number(label))}
               yAxisLabelWidth={AXIS_WIDTH}
               yAxisThickness={0}
               xAxisColor={line}
