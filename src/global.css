@@ -3,7 +3,7 @@
 @import 'heroui-native/styles';
 
 /* ACTIVE PALETTE. Do not change it by hand: npm run brand <name> also updates images and app.json. */
-@import './shared/theme/palettes/pink-light.css';
+@import './shared/theme/palettes/neutral.css';
 
 /*
  * Typography and rounding, shared by every palette.

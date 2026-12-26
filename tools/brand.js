@@ -1,5 +1,6 @@
 /**
- * Changes the app's brand with a single command.
+ * Changes the app's own brand with a single command: its icon, its splash screen and how it
+ * looks before knowing the business. The colors of each business come from the backend.
  *
  *   npm run brand            reapplies the active palette (after editing it or changing a drawing)
  *   npm run brand pink       activates another palette from src/shared/theme/palettes/
@@ -16,6 +17,9 @@ const CSS = path.join(ROOT, 'src/global.css');
 const APP = path.join(ROOT, 'app.json');
 const DRAWINGS = path.join(ROOT, 'assets/brand');
 const IMAGES = path.join(ROOT, 'assets/images');
+
+/** The service drawings belong to the sample barbershop: they keep its colors in any brand. */
+const SAMPLE_PALETTE = 'red';
 
 const PALETTE_IMPORT = /(@import '\.\/shared\/theme\/palettes\/)([\w-]+)(\.css')/;
 
@@ -198,8 +202,9 @@ function drawImages({ colors }) {
   }
 
   const services = files.filter((file) => /^services\/.+\.svg$/.test(file));
+  const sample = readPalette(SAMPLE_PALETTE).colors;
   for (const file of services) {
-    save(paint(read(file), colors), file.replace(/svg$/, 'png'));
+    save(paint(read(file), sample), file.replace(/svg$/, 'png'));
   }
   return services.length + (withLogo ? 4 : 0);
 }

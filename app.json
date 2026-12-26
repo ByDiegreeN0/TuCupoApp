@@ -10,7 +10,7 @@
     "ios": {},
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#fdf5f8",
+        "backgroundColor": "#f5f8fd",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
@@ -21,7 +21,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#fdf5f8",
+          "backgroundColor": "#f5f8fd",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
@@ -46,11 +46,11 @@
     "experiments": {
       "typedRoutes": true
     },
-    "backgroundColor": "#fdf5f8",
+    "backgroundColor": "#f5f8fd",
     "platforms": [
       "ios",
       "android"
     ],
-    "primaryColor": "#db2777"
+    "primaryColor": "#334155"
   }
 }

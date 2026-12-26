@@ -51,7 +51,7 @@
 }
 
 @theme static {
-  /* 6. DRAWINGS: logo, service illustrations and stripes. */
+  /* 6. DRAWINGS: logo and service illustrations. */
   --illustration-shadow: #8c1449; /* the primary, darker */
   --illustration-light: #fbe6ee;
   --illustration-gray: #bfa9b3;

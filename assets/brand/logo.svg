@@ -1,16 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480">
-<defs>
-<clipPath id="shape">
-<rect x="91.2" y="0" width="297.6" height="480" rx="148.8"/>
-</clipPath>
-</defs>
-<g clip-path="url(#shape)">
-<rect x="0" y="0" width="480" height="480" fill="var(--illustration-light)"/>
-<path d="M0 0 L480 -264 v86.4 L0 86.4 Z" fill="var(--accent)"/>
-<path d="M0 148.8 L480 -115.2 v86.4 L0 235.2 Z" fill="var(--accent)"/>
-<path d="M0 297.6 L480 33.6 v86.4 L0 384 Z" fill="var(--accent)"/>
-<path d="M0 446.4 L480 182.4 v86.4 L0 532.8 Z" fill="var(--accent)"/>
-<path d="M0 595.2 L480 331.2 v86.4 L0 681.6 Z" fill="var(--accent)"/>
-<path d="M0 744 L480 480 v86.4 L0 830.4 Z" fill="var(--accent)"/>
-</g>
+<rect x="124" y="28" width="44" height="96" rx="22" fill="var(--illustration-light)"/>
+<rect x="312" y="28" width="44" height="96" rx="22" fill="var(--illustration-light)"/>
+<rect x="40" y="76" width="400" height="376" rx="64" fill="var(--illustration-light)"/>
+<rect x="40" y="152" width="400" height="28" fill="var(--accent)"/>
+<path d="M160 316 L220 374 L326 258" fill="none" stroke="var(--accent)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

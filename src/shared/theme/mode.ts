@@ -1,4 +1,4 @@
 import Constants from 'expo-constants';
 
-/** Whether the active palette is light or dark. Written by `npm run brand` in app.json. */
+/** Whether the app starts light or dark, before knowing the business. Written by `npm run brand`. */
 export const THEME_MODE = Constants.expoConfig?.userInterfaceStyle === 'light' ? 'light' : 'dark';
