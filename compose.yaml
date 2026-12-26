@@ -1,4 +1,8 @@
 # Expo development server. Start it with: docker compose up --build --watch
+
+# Name of the project in Docker: containers and images start with it
+name: tucupoapp
+
 services:
   app:
     build: .
