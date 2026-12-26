@@ -17,6 +17,7 @@ La elección se hace en el archivo `repository.ts` de cada módulo, según `EXPO
 | Implementación | Fábrica |
 | --- | --- |
 | `AuthServiceHttp`, `PermissionsServiceHttp` | `src/auth/infrastructure/services.ts` |
+| `BusinessRepositoryHttp` | `src/business/infrastructure/repository.ts` |
 | `ServiceRepositoryHttp` | `src/services/infrastructure/repository.ts` |
 | `AppointmentRepositoryHttp` | `src/appointments/infrastructure/repository.ts` |
 | `ClientRepositoryHttp` | `src/clients/infrastructure/repository.ts` |
@@ -67,6 +68,8 @@ Reinicia con `npx expo start --clear`: Expo lee las variables al arrancar.
 3. Como cliente: agendar, ver y cancelar una cita. Intenta agendar una hora que otra persona acaba de tomar: debe aparecer el aviso y las horas actualizadas.
 4. Como administración: panel, clientes, editar y completar una cita, crear un servicio con foto y eliminar uno que tenga citas.
 5. Llama al backend directamente con el token de un cliente a `GET /clients`: debe responder `403`.
+6. Con cuentas de dos negocios en el mismo teléfono: al cambiar de una a otra deben cambiar los colores, el nombre y todos los datos. Pide con el token de un negocio la cita de otro: debe responder `404`.
+7. Crea una cuenta con el código de un negocio, y prueba también un código que no existe.
 
 ## Qué pasa con el servidor simulado
 

@@ -2,6 +2,16 @@
 
 Convenciones: los instantes son ISO 8601 en UTC (`2026-12-25T20:30:00.000Z`) y se muestran en `America/Bogota`. Los días sueltos son `AAAA-MM-DD`. Los precios son enteros en pesos colombianos (COP). Las duraciones son minutos.
 
+## Negocio
+
+`src/business/domain/business.ts`
+
+`id`, `code`, `name`, `tagline`, `logo` y `theme` (`mode`, `primary`, `onPrimary`).
+
+- Cada cuenta pertenece a un solo negocio y solo ve lo de ese negocio.
+- El `code` es público: el negocio lo comparte para que sus clientes se registren. No da acceso a ningún dato.
+- La app guarda en el teléfono el último negocio visto para abrir con sus colores. Al cerrar sesión se conserva; los datos de la persona, no.
+
 ## Cita
 
 `src/appointments/domain/appointment.ts`
@@ -34,7 +44,7 @@ PENDING ───────────────▶ COMPLETED   (final)
 
 1. No se agenda en el pasado ni más allá de `maxBookingDays`.
 2. La cita completa debe caber en el horario de atención y empezar en un turno (cada `slotMinutes` desde la apertura).
-3. Dos citas no se cruzan. Hay **una sola agenda** para todo el negocio. Que una empiece justo cuando termina otra no es un cruce.
+3. Dos citas no se cruzan. Hay **una sola agenda** por negocio. Que una empiece justo cuando termina otra no es un cruce.
 4. Una cita cancelada libera su hora.
 5. Solo una cita `PENDING` se puede editar, completar o cancelar.
 6. Cancelar pide confirmación. El motivo es opcional.
@@ -47,7 +57,7 @@ Código: `rules.ts`, `overlaps.ts` y `businessHours.ts`. El backend debe volver 
 
 ## Horario de atención
 
-`days` (0 = domingo … 6 = sábado), `opensAt`, `closesAt` (`HH:mm` local), `slotMinutes` (cada cuánto se ofrece una hora) y `maxBookingDays` (con cuántos días de anticipación se puede agendar). Por defecto: lunes a sábado, 08:00 a 18:00, cada 30 minutos y hasta 90 días. Se configura en `src/shared/config/business.ts`.
+`days` (0 = domingo … 6 = sábado), `opensAt`, `closesAt` (`HH:mm` local), `slotMinutes` (cada cuánto se ofrece una hora) y `maxBookingDays` (con cuántos días de anticipación se puede agendar). Cada negocio tiene el suyo y lo entrega el backend. Los de ejemplo están en `src/mock-server/seeds/businesses.ts`.
 
 ## Cliente
 
@@ -78,7 +88,7 @@ Código: `rules.ts`, `overlaps.ts` y `businessHours.ts`. El backend debe volver 
 
 `src/auth/domain/`
 
-`user` (`id`, `name`, `email`, `phone`, `photo`), `roles`, `permissions` y `token`. Ver [ROLES_AND_PERMISSIONS.md](ROLES_AND_PERMISSIONS.md).
+`user` (`id`, `name`, `email`, `phone`, `photo`), `roles`, `permissions`, `business` y `token`. Ver [ROLES_AND_PERMISSIONS.md](ROLES_AND_PERMISSIONS.md).
 
 ## Resumen del dashboard
 

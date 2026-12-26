@@ -1,22 +1,25 @@
 # Roles y permisos
 
-> **Ocultar una pantalla no es seguridad.** Lo que hace la app solo mejora la experiencia. Cualquiera puede llamar al backend sin pasar por ella, así que **el backend debe validar el token, el permiso y la propiedad del dato en cada petición**. El servidor simulado ya se comporta así y sirve de referencia (`src/mock-server/server.ts`).
+> **Ocultar una pantalla no es seguridad.** Lo que hace la app solo mejora la experiencia. Cualquiera puede llamar al backend sin pasar por ella, así que **el backend debe validar el token, el permiso, el negocio y la propiedad del dato en cada petición**. El servidor simulado ya se comporta así y sirve de referencia (`src/mock-server/server.ts`).
 
 ## Cómo funciona
 
-1. Al iniciar sesión, al abrir la app con una sesión guardada y al volver del segundo plano, el backend devuelve usuario, roles y permisos:
+1. Al iniciar sesión, al abrir la app con una sesión guardada y al volver del segundo plano, el backend devuelve usuario, roles, permisos y negocio:
 
    ```json
    {
      "user": { "id": "admin-1", "name": "Carolina Duarte", "email": "admin@demo.co", "phone": "3105550101", "photo": null },
      "roles": ["ADMIN"],
-     "permissions": ["dashboard.read", "clients.read", "services.read", "services.write", "appointments.read", "appointments.write", "account.read", "account.write"]
+     "permissions": ["dashboard.read", "clients.read", "services.read", "services.write", "appointments.read", "appointments.write", "account.read", "account.write"],
+     "business": { "id": "b1f0…", "code": "BARBERIA-CENTRAL", "name": "Barbería Central", "…": "…" }
    }
    ```
 
 2. La app descarta los permisos que no conoce y guarda el resto en la sesión.
 3. La interfaz pregunta por **permisos**, nunca por el nombre del rol.
 4. Permisos sin cargar, lista vacía o permiso desconocido = **acceso denegado**.
+
+**Un permiso vale solo dentro del negocio de la cuenta.** `clients.read` permite ver los clientes de ese negocio, no los de otro.
 
 Los permisos no se heredan: `services.write` no incluye `services.read`. El backend debe enviar ambos.
 
@@ -25,7 +28,7 @@ Los permisos no se heredan: `services.write` no incluye `services.read`. El back
 | Permiso | Permite | ADMIN | CLIENTE |
 | --- | --- | :---: | :---: |
 | `dashboard.read` | Ver totales y gráfica | ✅ | |
-| `clients.read` | Ver clientes y su historial | ✅ | |
+| `clients.read` | Ver clientes y su historial, y el código del negocio para invitarlos | ✅ | |
 | `services.read` | Ver servicios | ✅ | ✅ |
 | `services.write` | Crear, editar y eliminar servicios; ver los inactivos | ✅ | |
 | `appointments.read` | Ver las citas de todos | ✅ | |

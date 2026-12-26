@@ -1,30 +1,35 @@
 # Empezar un proyecto nuevo
 
-Esta app es una base: cada negocio parte de una copia y cambia su marca y su contenido. Las pantallas no se tocan.
+Primero decide qué necesitas:
+
+- **Otro negocio en la misma app.** No se copia nada: se crea en el backend con su código, nombre, lema, logo, colores y horario. La app los toma al entrar.
+- **Una app aparte**, con su propio nombre e ícono en las tiendas. Sigue esta guía. Las pantallas no se tocan.
 
 ## 1. Copiar la base
 
 Copia la carpeta sin `node_modules/`, `.expo/` ni `.git/`, y dentro ejecuta `npm install`.
 
-## 2. Nombre del negocio
+## 2. Nombre de la app
 
 | Qué | Dónde |
 | --- | --- |
-| Nombre, lema, horario y días para reservar | `src/shared/config/business.ts` |
+| Nombre y lema del inicio de sesión, antes de conocer el negocio | `src/shared/texts/es.ts`: `auth.appName` y `auth.appTagline` |
 | Nombre bajo el ícono, `slug` y `scheme` | `app.json` |
 | Identificadores de las tiendas (al publicar) | `app.json`: `ios.bundleIdentifier` y `android.package` |
 | Nombre del paquete | `package.json` |
 
-## 3. Colores
+## 3. Colores de arranque
 
-1. Copia la paleta que más se parezca, con el nombre del negocio:
+Son los del ícono, la pantalla de arranque y el primer inicio de sesión. Después mandan los del negocio.
+
+1. Copia la paleta que más se parezca, con el nombre de tu app:
    - `src/shared/theme/palettes/red.css` si el fondo es oscuro.
-   - `src/shared/theme/palettes/pink-light.css` si el fondo es claro.
+   - `src/shared/theme/palettes/neutral.css` si el fondo es claro.
 2. Cambia los colores. Cada uno dice para qué sirve, y siempre se escriben como `#1a2b3c`.
 3. Aplícala:
 
    ```bash
-   npm run brand mi-negocio
+   npm run brand mi-app
    ```
 
 4. Cierra la app y vuelve a abrirla.
@@ -44,17 +49,15 @@ Los tonos suaves y los de botón presionado se calculan solos.
 
 **Que se lea bien.** El comando mide el contraste y avisa si algo no alcanza el mínimo; `npm test` también falla. Con un primario claro, como `#ec4899`, el texto blanco no se lee: usa un `--accent-foreground` oscuro o un tono más intenso.
 
-## 4. Logo, ilustraciones y adorno
+## 4. Logo e ilustraciones
 
 | Qué | Dónde |
 | --- | --- |
 | Logo: ícono de la app, pantalla de arranque e inicio de sesión | `assets/brand/logo.svg` |
 | Ilustraciones de los servicios de ejemplo | `assets/brand/services/*.svg` |
-| Franjas de la próxima cita y de la confirmación | `src/shared/ui/Stripes.tsx` |
 
-- Los SVG usan nombres de color, por ejemplo `fill="var(--accent)"`. Así siguen la paleta. Después de cambiarlos, ejecuta `npm run brand`.
+- Los SVG usan nombres de color, por ejemplo `fill="var(--accent)"`. El logo sigue la paleta de arranque; las ilustraciones, siempre la roja de la barbería de ejemplo. Después de cambiarlos, ejecuta `npm run brand`.
 - **Si el logo no está en SVG,** borra `assets/brand/logo.svg` y reemplaza a mano `icon.png`, `splash-icon.png`, `android-icon-foreground.png` y `android-icon-monochrome.png` en `assets/images/`. El comando ya no los tocará.
-- **Si el negocio no es una barbería,** dibuja otro adorno en `Stripes.tsx` o haz que devuelva `null`.
 
 El ícono y la pantalla de arranque no se ven en Expo Go: aparecen en la app compilada.
 
@@ -62,9 +65,10 @@ El ícono y la pantalla de arranque no se ven en Expo Go: aparecen en la app com
 
 | Qué | Dónde |
 | --- | --- |
+| Negocios de ejemplo: marca, horario y cuentas | `src/mock-server/seeds/businesses.ts` |
 | Servicios y preguntas de ejemplo | `src/mock-server/seeds/` |
-| Textos, como "¿Qué te vas a hacer?" | `src/shared/texts/es.ts` |
-| Ícono de Servicios (tijeras) | `src/shared/ui/icons.ts` |
+| Textos de la interfaz | `src/shared/texts/es.ts` |
+| Ícono de Servicios | `src/shared/ui/icons.ts` |
 
 Las pruebas `src/flows-*.test.tsx` buscan algunos servicios y clientes de ejemplo por su nombre: ajústalas si los cambias.
 

@@ -8,7 +8,7 @@ Lo que la app espera del backend. El servidor simulado (`src/mock-server/server.
 | --- | --- |
 | Base | `EXPO_PUBLIC_API_URL`, por ejemplo `https://api.ejemplo.com/v1` |
 | Formato | JSON en UTF-8, salvo la subida de imágenes (`multipart/form-data`) |
-| Sesión | `Authorization: Bearer <token>` en todo, menos iniciar sesión y registro |
+| Sesión | `Authorization: Bearer <token>` en todo, menos iniciar sesión, registro y consultar un negocio por su código |
 | Instantes | ISO 8601 en UTC con milisegundos: `2026-12-28T21:00:00.000Z` |
 | Días sueltos | `AAAA-MM-DD`, en hora de Bogotá |
 | Dinero y duración | Enteros: pesos colombianos y minutos |
@@ -16,6 +16,37 @@ Lo que la app espera del backend. El servidor simulado (`src/mock-server/server.
 | Tiempo máximo | La app espera 15 segundos por respuesta |
 
 **El backend valida en cada petición el token, el permiso y a quién pertenece el dato.** Lo que oculta la app no es seguridad. Ver [ROLES_AND_PERMISSIONS.md](ROLES_AND_PERMISSIONS.md).
+
+## Varios negocios
+
+Una sola app y un solo backend atienden a varios negocios.
+
+- Cada cuenta pertenece a **un** negocio, el del código que escribió al registrarse. El correo es único en todo el sistema.
+- **El negocio sale de la sesión, nunca de la petición.** Todas las rutas con sesión ven solo los datos de ese negocio: servicios, citas, clientes, horario, panel y preguntas.
+- Pedir algo de otro negocio responde `NOT_FOUND`, igual que si no existiera.
+- Cada negocio tiene su propia agenda: las citas de uno no ocupan las horas de otro.
+
+El negocio siempre tiene esta forma:
+
+```json
+{
+  "id": "7c9e…",
+  "code": "SPA-ROSA",
+  "name": "Spa Rosa",
+  "tagline": "Un rato para ti",
+  "logo": "https://…",
+  "theme": { "mode": "LIGHT", "primary": "#db2777", "onPrimary": "#ffffff" }
+}
+```
+
+| Campo | Regla |
+| --- | --- |
+| `tagline` | Puede ser `""` |
+| `logo` | URL o `null`. Sin logo, la app muestra las iniciales |
+| `theme.mode` | `LIGHT` o `DARK` |
+| `theme.primary`, `theme.onPrimary` | Siempre `#rrggbb` en minúsculas |
+
+El backend garantiza que los colores se lean: `onPrimary` sobre `primary` tiene un contraste de 4,5 o más, y `primary` de 3 o más contra cualquier fondo entre `#f5f5f5` y `#ffffff` (`LIGHT`) o entre `#000000` y `#1f1f1f` (`DARK`). La app calcula el resto de los tonos a partir de `primary`.
 
 ## Paginación
 
@@ -40,7 +71,7 @@ La app muestra su propio texto según `code` (`src/shared/texts/es.ts`). `messag
 | 401 | `UNAUTHENTICATED` | Falta el token, venció o se cerró la sesión. La app vuelve al inicio de sesión |
 | 401 | `INVALID_CREDENTIALS` | Correo o contraseña incorrectos. No digas cuál de los dos |
 | 403 | `FORBIDDEN` | La cuenta no tiene el permiso |
-| 404 | `NOT_FOUND` | No existe, **o existe pero es de otra persona** |
+| 404 | `NOT_FOUND` | No existe, **o existe pero es de otra persona o de otro negocio** |
 | 409 | `EMAIL_IN_USE` | Ya hay una cuenta con ese correo |
 | 409 | `SCHEDULE_CONFLICT` | Se cruza con otra cita |
 | 409 | `APPOINTMENT_NOT_PENDING` | La cita ya está completada o cancelada |
@@ -49,7 +80,7 @@ La app muestra su propio texto según `code` (`src/shared/texts/es.ts`). `messag
 | 422 | `PAST_DATE` | La hora ya pasó |
 | 422 | `TOO_FAR_AHEAD` | El día supera el límite `maxBookingDays` |
 | 422 | `OUTSIDE_BUSINESS_HOURS` | No cabe en el horario de atención |
-| 429 | `RATE_LIMITED` | Demasiados intentos seguidos, por ejemplo al iniciar sesión. Incluye `Retry-After` |
+| 429 | `RATE_LIMITED` | Demasiados intentos seguidos, por ejemplo al iniciar sesión o al probar códigos de negocio. Incluye `Retry-After` |
 
 Si la respuesta no trae un `code` conocido, la app lo deduce del estado HTTP; si tampoco puede, usa `UNKNOWN`. Sin conexión o sin respuesta a tiempo es `NETWORK`.
 
@@ -57,6 +88,7 @@ Si la respuesta no trae un `code` conocido, la app lo deduce del estado HTTP; si
 
 | Método | Ruta | Permiso |
 | --- | --- | --- |
+| GET | `/businesses/:code` | Público |
 | POST | `/auth/sign-in` | Público |
 | POST | `/auth/sign-up` | Público |
 | GET | `/auth/permissions` | Sesión |
@@ -86,6 +118,16 @@ Todos los que exigen sesión pueden responder `UNAUTHENTICATED`; los que exigen 
 
 ---
 
+## Negocio
+
+### GET `/businesses/:code`
+
+Para mostrar el negocio antes de crear la cuenta. No distingue mayúsculas e ignora los espacios de los lados. Respuesta `200`: el negocio.
+
+Errores: `NOT_FOUND`, `RATE_LIMITED`.
+
+---
+
 ## Autenticación
 
 ### POST `/auth/sign-in`
@@ -101,7 +143,15 @@ Respuesta `200`:
   "token": "eyJhbGciOi…",
   "user": { "id": "client-1", "name": "Andrés Molina", "email": "cliente@demo.co", "phone": "3066311418", "photo": null },
   "roles": ["CLIENT"],
-  "permissions": ["services.read", "appointments.own.read", "appointments.own.create", "appointments.own.cancel", "account.read", "account.write", "faq.read"]
+  "permissions": ["services.read", "appointments.own.read", "appointments.own.create", "appointments.own.cancel", "account.read", "account.write", "faq.read"],
+  "business": {
+    "id": "b1f0…",
+    "code": "BARBERIA-CENTRAL",
+    "name": "Barbería Central",
+    "tagline": "Tu corte, a la hora que elijas",
+    "logo": null,
+    "theme": { "mode": "DARK", "primary": "#d9202b", "onPrimary": "#ffffff" }
+  }
 }
 ```
 
@@ -110,16 +160,18 @@ Errores: `INVALID_CREDENTIALS`, `VALIDATION`. Compara el correo en minúsculas y
 ### POST `/auth/sign-up`
 
 ```json
-{ "name": "Laura Gómez", "email": "laura@correo.co", "phone": "3001234567", "password": "Segura123" }
+{ "name": "Laura Gómez", "email": "laura@correo.co", "phone": "3001234567", "password": "Segura123", "businessCode": "SPA-ROSA" }
 ```
 
 Respuesta `201`: igual que iniciar sesión. Siempre crea una cuenta de cliente; ignora cualquier rol que llegue en la petición.
 
-Errores: `EMAIL_IN_USE`, `VALIDATION`. La clave exige 8 caracteres con letras y números; el teléfono, 10 dígitos.
+`businessCode` es obligatorio y decide para siempre a qué negocio pertenece la cuenta.
+
+Errores: `VALIDATION`, `NOT_FOUND` (el código no existe; se revisa antes que el correo) y `EMAIL_IN_USE`. La clave exige 8 caracteres con letras y números; el teléfono, 10 dígitos.
 
 ### GET `/auth/permissions`
 
-La app lo llama al abrirse con una sesión guardada y cada vez que vuelve del segundo plano, así que debe ser una consulta ligera. Respuesta `200`: igual que iniciar sesión, sin `token`.
+La app lo llama al abrirse con una sesión guardada y cada vez que vuelve del segundo plano, así que debe ser una consulta ligera. Respuesta `200`: igual que iniciar sesión, sin `token`. Si el negocio cambió de nombre o de colores, la app los toma de aquí.
 
 ### POST `/auth/sign-out`
 

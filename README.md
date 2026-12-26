@@ -1,6 +1,6 @@
 # Citas
 
-App móvil (iOS y Android) para agendar citas en un negocio. Tiene dos tipos de usuario: **administrador** y **cliente**. Por ahora funciona con datos simulados, sin backend.
+App móvil (iOS y Android) para agendar citas. Una sola app sirve a **varios negocios**: cada cuenta pertenece a uno, ve solo sus datos y la app toma su nombre y sus colores. Tiene dos tipos de usuario: **administrador** y **cliente**. Por ahora funciona con datos simulados, sin backend.
 
 ## Qué necesitas
 
@@ -34,10 +34,14 @@ Si el teléfono no logra conectarse, usa un túnel. Necesita una cuenta gratuita
 
 ## Usuarios de prueba
 
-| Tipo | Correo | Contraseña |
-| --- | --- | --- |
-| Administrador | `admin@demo.co` | `Admin123` |
-| Cliente | `cliente@demo.co` | `Cliente123` |
+| Negocio | Tipo | Correo | Contraseña |
+| --- | --- | --- | --- |
+| Barbería Central | Administrador | `admin@demo.co` | `Admin123` |
+| Barbería Central | Cliente | `cliente@demo.co` | `Cliente123` |
+| Spa Rosa | Administrador | `admin.spa@demo.co` | `Admin123` |
+| Spa Rosa | Cliente | `cliente.spa@demo.co` | `Cliente123` |
+
+Para crear una cuenta, la app pide el código del negocio: `BARBERIA-CENTRAL` o `SPA-ROSA`.
 
 En desarrollo no hace falta escribirlos: la pantalla de inicio de sesión y la pestaña **Cuenta** tienen un panel de **Herramientas de desarrollo** para cambiar de usuario con un toque y para simular una falla de red.
 
@@ -49,7 +53,7 @@ Los cambios que hagas se conservan mientras la app esté abierta. Al recargarla,
 | --- | --- |
 | `npm start` | Inicia el servidor de desarrollo |
 | `npm run android` / `npm run ios` | Inicia y abre el emulador o simulador |
-| `npm run brand <paleta>` | Cambia los colores, el logo y las ilustraciones |
+| `npm run brand <paleta>` | Cambia los colores de arranque, el logo y el ícono |
 | `npm run typecheck` | Revisa los tipos de TypeScript |
 | `npm run lint` | Revisa estilo y límites de arquitectura |
 | `npm test` | Ejecuta las pruebas |
@@ -89,13 +93,15 @@ Para detenerlo, `Ctrl + C`. No lo uses a la vez que `npm start`: ambos ocupan el
 
 ## Cambiar los colores
 
-La app trae tres paletas: `red`, `pink` y `pink-light`. Para activar otra:
+**Los de un negocio** llegan del backend (`theme`): no se toca la app.
+
+**Los de arranque** son los que se ven antes de conocer el negocio. Hay cuatro paletas: `neutral`, `red`, `pink` y `pink-light`. Para activar otra:
 
 ```bash
 npm run brand pink
 ```
 
-El comando cambia los colores de toda la app, el logo, el ícono, la pantalla de arranque y las ilustraciones. También avisa si algún texto quedaría difícil de leer. Para crear tu propia paleta o empezar otro proyecto desde esta base, sigue [Empezar un proyecto nuevo](docs/NEW_PROJECT.md).
+El comando cambia los colores de arranque, el logo, el ícono y la pantalla de arranque. También avisa si algún texto quedaría difícil de leer. Para crear tu propia paleta o empezar otro proyecto desde esta base, sigue [Empezar un proyecto nuevo](docs/NEW_PROJECT.md).
 
 ## Documentación
 

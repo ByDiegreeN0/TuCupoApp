@@ -37,7 +37,11 @@ Cada fase se cierra con chequeo de tipos, lint, pruebas, arranque de la app en e
 - **Compilador de React desactivado.** Es un experimento de la plantilla de Expo; se deja fuera para tener menos piezas móviles. Se activa con una línea en `app.json`.
 - **Servidor simulado aparte (`src/mock-server/`).** Los repositorios mock de cada módulo son adaptadores delgados que le hablan como si fuera el backend: recibe el token, valida permisos y aplica las reglas. Con el backend real deja de ejecutarse y queda para pruebas y desarrollo sin conexión.
 - **Animaciones sin Lottie.** Los estados vacíos y de éxito se animan con Reanimated y los mismos íconos de la app: una dependencia menos y siguen la marca al cambiar los colores.
-- **Paletas intercambiables.** Esta versión es la base de otros proyectos, así que cada paleta es un archivo de `src/shared/theme/palettes/` y `npm run brand` la aplica en los tres lugares que la necesitan: `global.css`, `app.json` y las imágenes. Los íconos y la pantalla de arranque deben ser PNG porque el sistema los lee antes que la app; por eso se dibujan desde SVG con `@resvg/resvg-js`, que solo se usa al desarrollar. La paleta se elige al construir la app: no hay selector para quien la usa.
+- **Una app para varios negocios.** Cada cuenta pertenece a un negocio y solo ve lo suyo. El negocio se elige con un código al registrarse; al iniciar sesión no se pide, porque el correo es único. Su nombre, lema, logo y colores llegan del backend y se aplican con la app abierta.
+- **Dos colores por negocio, no una paleta.** El negocio define modo y color primario; la app calcula los demás tonos. Así nadie puede dejar un texto ilegible. Se comprobó con más de 5.000 colores primarios.
+- **La app recuerda el último negocio**, también al cerrar sesión, para abrir con sus colores. Los datos en memoria se borran al salir y también al entrar: una respuesta tardía de la cuenta anterior no puede aparecer en la siguiente.
+- **Marca neutra de arranque.** El ícono, la pantalla de arranque y el primer inicio de sesión no son de ningún negocio, porque el sistema los muestra antes de conocerlo. En un negocio oscuro, la pantalla de arranque sigue siendo clara.
+- **Paletas de arranque intercambiables.** Esta versión es la base de otros proyectos, así que cada paleta es un archivo de `src/shared/theme/palettes/` y `npm run brand` la aplica en los tres lugares que la necesitan: `global.css`, `app.json` y las imágenes. Los íconos y la pantalla de arranque deben ser PNG porque el sistema los lee antes que la app; por eso se dibujan desde SVG con `@resvg/resvg-js`, que solo se usa al desarrollar. Desde que hay varios negocios, esta paleta solo se ve antes de conocer el negocio. Las ilustraciones de los servicios de ejemplo conservan los colores de la barbería.
 - **Desarrollo en inglés.** Carpetas, archivos, código, comentarios, pruebas, códigos de error y contrato de la API están en inglés. Siguen en español los textos de la app, los datos de ejemplo y estos documentos.
 - **Pestaña de preguntas en `/questions`.** El módulo es `faq`, pero al volver desde un enlace Expo Router abre la pestaña con el nombre de archivo más corto, y debe ser `home`. Lo vigila `src/app-routes.test.tsx`.
 - **Docker solo para desarrollo.** `compose.yaml` ejecuta el servidor de Expo. Copia los cambios al contenedor (`--watch`) en vez de compartir la carpeta, porque en Windows Metro no detecta cambios en carpetas compartidas. Cuando exista el backend, se agrega ahí como otro servicio.
@@ -60,9 +64,9 @@ Elegí la opción más simple y reversible en cada caso. Confírmalas o cámbial
 
 | # | Tema | Lo que se hizo por ahora | Dónde se cambia |
 | --- | --- | --- | --- |
-| 1 | Nombre y tipo de negocio | "Barbería Central", con servicios, ilustraciones y preguntas de barbería como ejemplo | Ver [NEW_PROJECT.md](NEW_PROJECT.md) |
-| 2 | Cuántas personas atienden | Una sola agenda: dos citas nunca se cruzan. Con varios profesionales habría que agregar ese dato a la cita | `src/appointments/domain/overlaps.ts` |
-| 3 | Anticipación para agendar | Desde hoy hasta 90 días. También lo valida el servidor | `maxBookingDays` en `business.ts` |
+| 1 | Nombre y tipo de negocio | Dos de ejemplo: "Barbería Central" y "Spa Rosa". La app se llama "Citas" y su logo es un calendario neutro | Los negocios, en el backend. La app, ver [NEW_PROJECT.md](NEW_PROJECT.md) |
+| 2 | Cuántas personas atienden | Una sola agenda por negocio: dos citas nunca se cruzan. Con varios profesionales habría que agregar ese dato a la cita | `src/appointments/domain/overlaps.ts` |
+| 3 | Anticipación para agendar | Lo define cada negocio (`maxBookingDays`). También lo valida el servidor | Backend. Ejemplos en `mock-server/seeds/businesses.ts` |
 | 4 | Límite para cancelar | El cliente puede cancelar hasta que la cita cambie de estado | `src/appointments/domain/rules.ts` |
 | 5 | Motivo de cancelación | Opcional | `src/appointments/ui/CancelDialog.tsx` |
 | 6 | Completar antes de la hora | Permitido, por si el cliente llega temprano. Cuenta como visita cuando llega la hora de la cita | `src/appointments/domain/rules.ts` |
@@ -71,6 +75,8 @@ Elegí la opción más simple y reversible en cada caso. Confírmalas o cámbial
 | 9 | Cambiar el correo | No se edita desde la app, porque identifica la cuenta | Requiere verificación en el backend |
 | 10 | Recuperar la contraseña | No existe: necesita que el backend envíe correos | Módulo `auth` |
 | 11 | Identificador en las tiendas | Sin definir: solo hace falta al publicar | `app.json` (`ios.bundleIdentifier`, `android.package`) |
+| 12 | Una persona en dos negocios | No se puede con el mismo correo: cada cuenta es de un negocio | Backend y módulo `auth` |
+| 13 | Crear un negocio o cambiar su marca | No se hace desde la app | Backend |
 
 ## Hecho
 
@@ -78,7 +84,8 @@ Elegí la opción más simple y reversible en cada caso. Confírmalas o cámbial
 - Inicio de sesión, registro, selector de usuario de desarrollo y rutas protegidas por permiso.
 - Cliente: inicio, agendar en cinco pasos, detalle y cancelación, servicios, preguntas frecuentes y cuenta.
 - Administración: panel por día, mes y año con gráfica, clientes (solo lectura), detalle y edición de citas, cambio de estado y servicios con imagen.
-- Base para otros proyectos: tres paletas (roja, rosada y rosada clara) y un comando que cambia de una a otra.
+- Varios negocios en una sola app: registro con código, marca y colores de cada uno, datos separados y código para compartir en Cuenta.
+- Base para otros proyectos: cuatro paletas de arranque (neutra, roja, rosada y rosada clara) y un comando que cambia de una a otra.
 - Código en inglés, y configuración de Docker para el servidor de desarrollo.
 - Documentación completa.
 
@@ -86,7 +93,8 @@ Elegí la opción más simple y reversible en cada caso. Confírmalas o cámbial
 
 - Los recorridos de los dos usuarios, incluidos estado vacío, falla de red y sesión que no se puede abrir.
 - Accesibilidad: controles de 44 px o más, nombres para el lector de pantalla, contraste de texto superior a 4,5, letra del sistema al 130 % y "reducir movimiento".
-- **Paletas:** las tres se recorrieron con los dos usuarios. La roja se comparó píxel a píxel con la versión anterior: solo cambió el tono claro de las franjas, de `#f7f2f0` a `#f3e7dd`, el mismo del logo.
+- **Varios negocios** (26 de diciembre de 2026, datos simulados), con las cuatro cuentas: registro con un código que no existe y con uno válido, agendar en el spa, cambiar en vivo de un negocio claro a uno oscuro (botones, pestañas, diálogos y barra de estado), reabrir la app con y sin sesión, y compartir el código.
+- **Paletas de arranque:** antes de los varios negocios, las tres de entonces se recorrieron con los dos usuarios. La roja se comparó píxel a píxel con la versión anterior: solo cambió el tono claro de las franjas, de `#f7f2f0` a `#f3e7dd`, el mismo del logo.
 - **Conexión con el backend real** (`MobileIA Backend`, en Django). Después de la auditoría se repitieron agendar en el último día permitido, editar, cancelar, volver del segundo plano y el aviso de demasiados intentos. Como cliente: iniciar sesión, agendar, el choque de dos personas por la misma hora, cancelar, cambiar la foto, y cerrar y reabrir la app. Como administración: panel, buscar un cliente, editar y completar una cita, y crear un servicio con foto.
 - **Mismo formato que el servidor simulado.** Con un programa aparte se comparó cada respuesta del backend con la del servidor simulado: mismos campos, tipos y códigos de error, también después de la auditoría.
 - **Correcciones de la auditoría** (26 de diciembre de 2026, datos simulados y paleta rosada clara), con los dos usuarios: aviso al no poder actualizar y su «Reintentar», volver de segundo plano, error al final de una lista, sesión que no se puede abrir, agendar y editar hasta el día 90, «Ir al inicio» y el mensaje de demasiados intentos. Los errores se provocaron desde el depurador, no con el backend real.
@@ -95,6 +103,7 @@ Elegí la opción más simple y reversible en cada caso. Confírmalas o cámbial
 
 - **iPhone.** No se probó: hace falta un Mac o un iPhone con Expo Go.
 - **Lector de pantalla.** Se revisaron los nombres de los controles, pero no se recorrió la app con TalkBack ni VoiceOver.
+- **Varios negocios con el backend real.** Se probó entrar como cliente de la barbería y como administración del spa, el código al registrarse y que los datos no se mezclan. Falta crear una cuenta, y ver un logo de verdad: los dos negocios de ejemplo usan sus iniciales.
 - **Backend.** Las implementaciones HTTP ya existen. Falta usarlo desde un teléfono y publicarlo en un servidor. Ver [CONNECT_BACKEND.md](CONNECT_BACKEND.md).
 - **Publicación.** Íconos finales, identificadores, políticas de privacidad, cuentas de las tiendas, eliminar la cuenta desde la app (lo exigen Apple y Google) y consentimiento de datos personales al registrarse.
 - **Fallas de QA.** De las 16 de [QA_REPORT.md](QA_REPORT.md) están corregidas 15: F-01 (precio con decimales), F-02 (calendario con la letra al máximo), F-03 (doble toque), F-04 («Ir al inicio»), F-05 (última visita futura), F-06 (servicio que ya no se ofrece), F-07 (servicio duplicado) y las bajas F-08 a F-14 y F-16. F-15 no era una falla: el lector de pantalla no lee la lupa.

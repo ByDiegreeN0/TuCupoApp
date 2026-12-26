@@ -17,25 +17,25 @@ src/
 ├── clients/             Consulta de clientes (solo lectura)
 ├── services/            Catálogo y su administración
 ├── dashboard/           Totales y gráfica por periodo
+├── business/            El negocio de la cuenta: código, marca y colores
 ├── auth/                Sesión, permisos, inicio de sesión y registro
 ├── account/             Datos de quien usa la app
 ├── faq/                 Preguntas frecuentes, con buscador
 ├── shared/              Solo lo que usan varios módulos
-│   ├── config/          Nombre del negocio y horario
 │   ├── domain/          Errores, paginación, puerto de imágenes
 │   ├── infrastructure/  Fuente de datos, cliente HTTP, TanStack Query
 │   ├── navigation/      Rutas con parámetros
-│   ├── theme/           Paletas de color, y si la activa es clara u oscura
+│   ├── theme/           Paletas de arranque y la que se calcula para cada negocio
 │   ├── texts/           Todos los textos de la interfaz, en español
 │   ├── ui/              Componentes base
 │   ├── utils/           Fechas, moneda, texto
 │   └── testing/         Apoyo para Jest
 ├── mock-server/         Backend de mentira. Con el real deja de ejecutarse.
-└── global.css           Paleta activa, tipografía y redondeo
+└── global.css           Paleta de arranque, tipografía y redondeo
 
 assets/brand/            Logo e ilustraciones en SVG, con nombres de color en vez de valores
 assets/images/           Los PNG que usa la app. Los genera `npm run brand`.
-tools/brand.js           El comando que cambia de paleta
+tools/brand.js           El comando que cambia la marca de arranque
 ```
 
 ## Capas de un módulo
@@ -76,9 +76,22 @@ Las rutas se declaran una sola vez y se protegen con `Protected`. Las pestañas 
 | --- | --- |
 | Datos del servidor | TanStack Query |
 | Sesión, usuario y permisos | Zustand (`auth/application/session.ts`) |
+| Último negocio visto | Zustand (`business/application/business.ts`), guardado en `expo-secure-store` |
 | Token | `expo-secure-store` |
 | Formularios | React Hook Form + Zod |
 | Estado de una pantalla | `useState` o `useReducer` |
+
+## Los colores de cada negocio
+
+```text
+respuesta con business ──▶ session ──▶ useBusiness.remember() ──▶ applyTheme() ──▶ createPalette(theme)
+```
+
+- La app arranca con la paleta de `global.css`. Al conocer el negocio, `applyTheme` la reemplaza sin reiniciar.
+- `createPalette` (`shared/theme/palette.ts`) calcula todos los tokens a partir del color primario y del modo claro u oscuro. No hay una paleta escrita por negocio.
+- Los componentes no se enteran: siguen usando los mismos tokens.
+- El negocio se aplica **antes** de activar la sesión, para que ninguna pantalla se vea con los colores del anterior.
+- Un token nuevo va en las paletas CSS y en `createPalette`. `palette.test.ts` falla si falta en alguna, o si un color aceptado por el contrato deja textos difíciles de leer.
 
 ## Crear un módulo nuevo
 
@@ -86,7 +99,7 @@ Ejemplo: `promotions`.
 
 1. Crea `src/promotions/` con `domain/`, `application/`, `infrastructure/` y `ui/`.
 2. En `domain/`, define los tipos y la interfaz `PromotionRepository`. Si hay reglas, escribe primero su prueba.
-3. En `mock-server/server.ts`, agrega sus operaciones: exige el permiso con `authorize(token, 'promotions.read')`.
+3. En `mock-server/server.ts`, agrega sus operaciones: exige el permiso con `authorize(token, 'promotions.read')` y usa solo los datos del negocio que devuelve (`own`).
 4. En `infrastructure/`, crea `PromotionRepositoryMock.ts` y `repository.ts` con `chooseSource`.
 5. En `application/`, crea los hooks con `useQuery` o `useMutation`.
 6. En `ui/`, crea la pantalla con `<Screen>` y `<QueryState>`. Los textos van en `shared/texts/es.ts`.
