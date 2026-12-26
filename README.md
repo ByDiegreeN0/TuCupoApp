@@ -49,7 +49,7 @@ Los cambios que hagas se conservan mientras la app esté abierta. Al recargarla,
 | --- | --- |
 | `npm start` | Inicia el servidor de desarrollo |
 | `npm run android` / `npm run ios` | Inicia y abre el emulador o simulador |
-| `npm run marca <paleta>` | Cambia los colores, el logo y las ilustraciones |
+| `npm run brand <paleta>` | Cambia los colores, el logo y las ilustraciones |
 | `npm run typecheck` | Revisa los tipos de TypeScript |
 | `npm run lint` | Revisa estilo y límites de arquitectura |
 | `npm test` | Ejecuta las pruebas |
@@ -61,26 +61,48 @@ Copia `.env.example` como `.env` y reinicia con `npx expo start --clear`.
 
 | Variable | Valores | Uso |
 | --- | --- | --- |
-| `EXPO_PUBLIC_DATA_SOURCE` | `mock` (por defecto) o `api` | De dónde salen los datos |
+| `EXPO_PUBLIC_DATA_SOURCE` | `mock` o `api` | De dónde salen los datos. En desarrollo, si falta, usa `mock`; una app compilada da error para no mostrar datos falsos |
 | `EXPO_PUBLIC_API_URL` | URL | Dirección del backend, solo con `api` |
-| `EXPO_PUBLIC_MOCK_TASA_ERROR` | 0 a 1 | Probabilidad de que falle una petición simulada |
+| `EXPO_PUBLIC_MOCK_ERROR_RATE` | 0 a 1 | Probabilidad de que falle una petición simulada |
+| `HOST_IP` | IP de tu computador | Solo con Docker: la dirección que usa el teléfono |
+
+## Con Docker (opcional)
+
+Ejecuta el servidor de desarrollo sin instalar Node. Docker no abre emuladores ni compila la app para las tiendas: la app se ve igual que siempre, en tu teléfono o en un emulador de tu computador.
+
+1. Abre Docker Desktop.
+2. En `.env`, escribe la dirección de tu computador en la red (la ves con `ipconfig`, en "Dirección IPv4"):
+
+   ```bash
+   HOST_IP=192.168.1.10
+   ```
+
+3. Inicia. La primera vez descarga la imagen de Node e instala las dependencias:
+
+   ```bash
+   docker compose up --build --watch
+   ```
+
+4. Escanea el QR con Expo Go. Al guardar un archivo, la app se actualiza sola.
+
+Para detenerlo, `Ctrl + C`. No lo uses a la vez que `npm start`: ambos ocupan el puerto 8081. Para ejecutar las pruebas dentro del contenedor: `docker compose run --rm app npm test`.
 
 ## Cambiar los colores
 
-La app trae tres paletas: `rojo` (la activa), `rosado` y `rosado-claro`. Para activar otra:
+La app trae tres paletas: `red`, `pink` y `pink-light`. Para activar otra:
 
 ```bash
-npm run marca rosado
+npm run brand pink
 ```
 
-El comando cambia los colores de toda la app, el logo, el ícono, la pantalla de arranque y las ilustraciones. También avisa si algún texto quedaría difícil de leer. Para crear tu propia paleta o empezar otro proyecto desde esta base, sigue [Empezar un proyecto nuevo](docs/NUEVO_PROYECTO.md).
+El comando cambia los colores de toda la app, el logo, el ícono, la pantalla de arranque y las ilustraciones. También avisa si algún texto quedaría difícil de leer. Para crear tu propia paleta o empezar otro proyecto desde esta base, sigue [Empezar un proyecto nuevo](docs/NEW_PROJECT.md).
 
 ## Documentación
 
-- [Empezar un proyecto nuevo](docs/NUEVO_PROYECTO.md)
-- [Arquitectura](docs/ARQUITECTURA.md)
-- [Modelos y reglas de negocio](docs/MODELOS.md)
-- [Contrato de la API](docs/CONTRATO_API.md)
-- [Roles y permisos](docs/ROLES_Y_PERMISOS.md)
-- [Conectar el backend](docs/CONECTAR_BACKEND.md)
-- [Progreso y decisiones](docs/PROGRESO.md)
+- [Empezar un proyecto nuevo](docs/NEW_PROJECT.md)
+- [Arquitectura](docs/ARCHITECTURE.md)
+- [Modelos y reglas de negocio](docs/MODELS.md)
+- [Contrato de la API](docs/API_CONTRACT.md)
+- [Roles y permisos](docs/ROLES_AND_PERMISSIONS.md)
+- [Conectar el backend](docs/CONNECT_BACKEND.md)
+- [Progreso y decisiones](docs/PROGRESS.md)
