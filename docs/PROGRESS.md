@@ -65,7 +65,7 @@ Elegí la opción más simple y reversible en cada caso. Confírmalas o cámbial
 
 | # | Tema | Lo que se hizo por ahora | Dónde se cambia |
 | --- | --- | --- | --- |
-| 1 | Nombre y tipo de negocio | Dos de ejemplo: "Barbería Central" y "Spa Rosa". La app se llama "Citas" y su logo es un calendario neutro | Los negocios, en el backend. La app, ver [NEW_PROJECT.md](NEW_PROJECT.md) |
+| 1 | Nombre y tipo de negocio | Dos de ejemplo: "Barbería Central" y "Spa Rosa". La app se llama "TuCupoApp" (sus identificadores internos siguen siendo `citas-app` y `citasapp`) y su logo es un calendario neutro | Los negocios, en el backend. La app, ver [NEW_PROJECT.md](NEW_PROJECT.md) |
 | 2 | Cuántas personas atienden | Una sola agenda por negocio: dos citas nunca se cruzan. Con varios profesionales habría que agregar ese dato a la cita | `src/appointments/domain/overlaps.ts` |
 | 3 | Anticipación para agendar | Lo define cada negocio (`maxBookingDays`). También lo valida el servidor | Backend. Ejemplos en `mock-server/seeds/businesses.ts` |
 | 4 | Límite para cancelar | El cliente puede cancelar hasta que la cita cambie de estado | `src/appointments/domain/rules.ts` |

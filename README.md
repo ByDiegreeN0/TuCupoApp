@@ -1,4 +1,4 @@
-# Citas
+# TuCupoApp
 
 App móvil (iOS y Android) para agendar citas. Una sola app sirve a **varios negocios**: cada cuenta pertenece a uno, ve solo sus datos y la app toma su nombre y sus colores. Tiene dos tipos de usuario: **administrador** y **cliente**. Por ahora funciona con datos simulados, sin backend.
 
