@@ -2,36 +2,36 @@ import '../global.css';
 
 import { SplashScreen, Stack } from 'expo-router';
 
-import { PuertaSesion, useEntrarTrasIniciarSesion, useSesion } from '@/autenticacion';
-import { Proveedores } from '@/compartido/ui/Proveedores';
-import { useOpcionesStack } from '@/compartido/ui/useOpcionesNavegacion';
+import { SessionGate, useEnterAfterSignIn, useSession } from '@/auth';
+import { Providers } from '@/shared/ui/Providers';
+import { useStackOptions } from '@/shared/ui/useNavigationOptions';
 
 void SplashScreen.preventAutoHideAsync();
 
-const quitarArranque = () => void SplashScreen.hideAsync();
+const hideSplash = () => void SplashScreen.hideAsync();
 
-export default function Raiz() {
+export default function RootLayout() {
   return (
-    <Proveedores>
-      <PuertaSesion alResolver={quitarArranque}>
-        <Navegacion />
-      </PuertaSesion>
-    </Proveedores>
+    <Providers>
+      <SessionGate onResolved={hideSplash}>
+        <Navigation />
+      </SessionGate>
+    </Providers>
   );
 }
 
-function Navegacion() {
-  const activa = useSesion(({ estado }) => estado === 'activa');
-  useEntrarTrasIniciarSesion();
+function Navigation() {
+  const active = useSession(({ status }) => status === 'active');
+  useEnterAfterSignIn();
   return (
-    <Stack screenOptions={useOpcionesStack()}>
+    <Stack screenOptions={useStackOptions()}>
       <Stack.Screen name="index" options={{ animation: 'none' }} />
-      <Stack.Protected guard={activa} redirectTo="iniciar-sesion">
+      <Stack.Protected guard={active} redirectTo="sign-in">
         <Stack.Screen name="(app)" options={{ animation: 'fade' }} />
       </Stack.Protected>
-      <Stack.Protected guard={!activa} redirectTo="(app)">
-        <Stack.Screen name="iniciar-sesion" options={{ animation: 'fade' }} />
-        <Stack.Screen name="registro" />
+      <Stack.Protected guard={!active} redirectTo="(app)">
+        <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
+        <Stack.Screen name="sign-up" />
       </Stack.Protected>
     </Stack>
   );

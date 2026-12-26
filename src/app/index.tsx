@@ -1,7 +1,7 @@
 import { Redirect } from 'expo-router';
 
-import { useRutaInicial } from '@/autenticacion';
+import { useInitialRoute } from '@/auth';
 
-export default function Entrada() {
-  return <Redirect href={useRutaInicial()} />;
+export default function Index() {
+  return <Redirect href={useInitialRoute()} />;
 }

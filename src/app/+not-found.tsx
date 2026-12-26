@@ -1,1 +1,1 @@
-export { PantallaNoEncontrada as default } from '@/compartido/ui/PantallaNoEncontrada';
+export { NotFoundScreen as default } from '@/shared/ui/NotFoundScreen';

@@ -1,1 +1,1 @@
-export { PantallaPanel } from './ui/PantallaPanel';
+export { DashboardScreen } from './ui/DashboardScreen';

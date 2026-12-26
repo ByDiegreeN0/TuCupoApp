@@ -1,56 +1,56 @@
 const { defineConfig, globalIgnores } = require('eslint/config');
 const expo = require('eslint-config-expo/flat');
 
-const MODULOS = [
-  'autenticacion',
-  'citas',
-  'clientes',
-  'cuenta',
+const MODULES = [
+  'account',
+  'appointments',
+  'auth',
+  'clients',
   'dashboard',
-  'preguntas-frecuentes',
-  'servicios',
+  'faq',
+  'services',
 ];
 
 const REACT = ['react', 'react-native', 'react-native-*', 'expo-*', 'heroui-native', '@tanstack/*', 'zustand'];
-const SERVIDOR = ['@/servidor-simulado', '@/servidor-simulado/*'];
+const SERVER = ['@/mock-server', '@/mock-server/*'];
 
-const interioresDe = (modulos) => ({
-  group: modulos.map((modulo) => `@/${modulo}/*`),
-  message: 'Usa solo lo que el módulo exporta en su index.ts.',
+const internalsOf = (modules) => ({
+  group: modules.map((moduleName) => `@/${moduleName}/*`),
+  message: 'Use only what the module exports in its index.ts.',
 });
 
-const limite = (files, ...patterns) => ({
+const limit = (files, ...patterns) => ({
   files,
   ignores: ['**/*.test.{ts,tsx}'],
   rules: { 'no-restricted-imports': ['error', { patterns }] },
 });
 
-const limitesPorModulo = MODULOS.flatMap((modulo) => {
-  // Dentro de un módulo se usan rutas relativas, por eso se incluye a sí mismo.
-  const ajenos = interioresDe(MODULOS);
+const limitsByModule = MODULES.flatMap((moduleName) => {
+  // Inside a module relative paths are used, which is why it includes itself.
+  const otherModules = internalsOf(MODULES);
   return [
-    limite(
-      [`src/${modulo}/dominio/**`],
-      ajenos,
-      { group: ['../aplicacion/*', '../infraestructura/*', '../ui/*'], message: 'El dominio no depende de otras capas.' },
-      { group: [...REACT, ...SERVIDOR], message: 'El dominio es TypeScript puro.' },
+    limit(
+      [`src/${moduleName}/domain/**`],
+      otherModules,
+      { group: ['../application/*', '../infrastructure/*', '../ui/*'], message: 'The domain does not depend on other layers.' },
+      { group: [...REACT, ...SERVER], message: 'The domain is pure TypeScript.' },
     ),
-    limite(
-      [`src/${modulo}/aplicacion/**`],
-      ajenos,
-      { group: ['../ui/*'], message: 'La aplicación no conoce la interfaz.' },
-      { group: SERVIDOR, message: 'Solo infraestructura habla con el servidor simulado.' },
+    limit(
+      [`src/${moduleName}/application/**`],
+      otherModules,
+      { group: ['../ui/*'], message: 'The application layer does not know the UI.' },
+      { group: SERVER, message: 'Only infrastructure talks to the mock server.' },
     ),
-    limite(
-      [`src/${modulo}/infraestructura/**`],
-      ajenos,
-      { group: ['../aplicacion/*', '../ui/*'], message: 'La infraestructura solo implementa el dominio.' },
+    limit(
+      [`src/${moduleName}/infrastructure/**`],
+      otherModules,
+      { group: ['../application/*', '../ui/*'], message: 'Infrastructure only implements the domain.' },
     ),
-    limite(
-      [`src/${modulo}/ui/**`],
-      ajenos,
-      { group: ['../infraestructura/*'], message: 'Las pantallas nunca leen datos directamente: usa un hook.' },
-      { group: SERVIDOR, message: 'Las pantallas nunca leen datos simulados.' },
+    limit(
+      [`src/${moduleName}/ui/**`],
+      otherModules,
+      { group: ['../infrastructure/*'], message: 'Screens never read data directly: use a hook.' },
+      { group: SERVER, message: 'Screens never read mock data.' },
     ),
   ];
 });
@@ -70,22 +70,22 @@ module.exports = defineConfig([
     },
   },
   {
-    files: ['herramientas/**/*.js'],
+    files: ['tools/**/*.js'],
     languageOptions: {
       globals: { __dirname: 'readonly', describe: 'readonly', it: 'readonly', expect: 'readonly' },
     },
   },
-  ...limitesPorModulo,
-  limite(['src/app/**'], interioresDe(MODULOS), {
-    group: SERVIDOR,
-    message: 'Las rutas no leen datos.',
+  ...limitsByModule,
+  limit(['src/app/**'], internalsOf(MODULES), {
+    group: SERVER,
+    message: 'Routes do not read data.',
   }),
-  limite(['src/compartido/{dominio,utilidades,configuracion,textos,ui}/**'], {
-    regex: `^@/(${MODULOS.join('|')}|servidor-simulado)(/|$)`,
-    message: 'compartido no puede depender de un módulo de negocio.',
+  limit(['src/shared/{domain,utils,config,texts,ui}/**'], {
+    regex: `^@/(${MODULES.join('|')}|mock-server)(/|$)`,
+    message: 'shared cannot depend on a business module.',
   }),
-  limite(['src/servidor-simulado/**'], {
-    regex: `^@/(${MODULOS.join('|')})(/(?!dominio/).*)?$`,
-    message: 'El servidor simulado solo reutiliza el dominio.',
+  limit(['src/mock-server/**'], {
+    regex: `^@/(${MODULES.join('|')})(/(?!domain/).*)?$`,
+    message: 'The mock server only reuses the domain.',
   }),
 ]);

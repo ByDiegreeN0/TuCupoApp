@@ -2,20 +2,20 @@
 @import 'uniwind';
 @import 'heroui-native/styles';
 
-/* PALETA ACTIVA. No la cambies a mano: npm run marca <nombre> también ajusta imágenes y app.json. */
-@import './compartido/tema/paletas/rojo.css';
+/* ACTIVE PALETTE. Do not change it by hand: npm run brand <name> also updates images and app.json. */
+@import './shared/theme/palettes/red.css';
 
 /*
- * Tipografía y redondeo, comunes a todas las paletas.
- * Los colores están en compartido/tema/paletas/.
+ * Typography and rounding, shared by every palette.
+ * Colors live in shared/theme/palettes/.
  */
 @theme {
   --font-normal: 'Barlow_400Regular';
   --font-medium: 'Barlow_500Medium';
   --font-semibold: 'Barlow_600SemiBold';
   --font-bold: 'Barlow_700Bold';
-  /* Condensada: horas, fechas, cifras y títulos. */
-  --font-cifra: 'BarlowCondensed_600SemiBold';
+  /* Condensed: times, dates, figures and titles. */
+  --font-figure: 'BarlowCondensed_600SemiBold';
 
   --radius: 0.625rem;
   --field-border-width: 1px;

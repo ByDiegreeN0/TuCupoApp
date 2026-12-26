@@ -63,8 +63,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "test": "jest",
-    "marca": "node herramientas/marca.js",
-    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"herramientas/*.js\""
+    "brand": "node tools/brand.js",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"tools/*.js\""
   },
   "private": true,
   "engines": {

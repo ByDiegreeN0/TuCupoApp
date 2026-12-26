@@ -1,37 +1,37 @@
 import { Stack } from 'expo-router';
 
-import { usePermissions } from '@/autenticacion';
-import { useOpcionesStack } from '@/compartido/ui/useOpcionesNavegacion';
+import { usePermissions } from '@/auth';
+import { useStackOptions } from '@/shared/ui/useNavigationOptions';
 
-/** Un enlace directo a un detalle deja las pestañas debajo, para poder volver. */
-export const unstable_settings = { anchor: '(pestanas)' };
+/** A direct link to a detail keeps the tabs underneath, so there is a way back. */
+export const unstable_settings = { anchor: '(tabs)' };
 
-export default function AppConSesion() {
-  const { puede, puedeAlguno } = usePermissions();
+export default function AppWithSession() {
+  const { can, canAny } = usePermissions();
   return (
-    <Stack screenOptions={useOpcionesStack()}>
-      <Stack.Screen name="(pestanas)" />
-      <Stack.Protected guard={puede('appointments.own.create')} redirectTo="(pestanas)">
-        <Stack.Screen name="agendar" />
+    <Stack screenOptions={useStackOptions()}>
+      <Stack.Screen name="(tabs)" />
+      <Stack.Protected guard={can('appointments.own.create')} redirectTo="(tabs)">
+        <Stack.Screen name="book" />
       </Stack.Protected>
       <Stack.Protected
-        guard={puedeAlguno('appointments.read', 'appointments.own.read')}
-        redirectTo="(pestanas)"
+        guard={canAny('appointments.read', 'appointments.own.read')}
+        redirectTo="(tabs)"
       >
-        <Stack.Screen name="citas/[id]" />
+        <Stack.Screen name="appointments/[id]" />
       </Stack.Protected>
-      <Stack.Protected guard={puede('appointments.write')} redirectTo="(pestanas)">
-        <Stack.Screen name="citas/[id]/editar" />
+      <Stack.Protected guard={can('appointments.write')} redirectTo="(tabs)">
+        <Stack.Screen name="appointments/[id]/edit" />
       </Stack.Protected>
-      <Stack.Protected guard={puede('clients.read')} redirectTo="(pestanas)">
-        <Stack.Screen name="clientes/[id]" />
+      <Stack.Protected guard={can('clients.read')} redirectTo="(tabs)">
+        <Stack.Screen name="clients/[id]" />
       </Stack.Protected>
-      <Stack.Protected guard={puede('services.write')} redirectTo="(pestanas)">
-        <Stack.Screen name="servicios/nuevo" />
-        <Stack.Screen name="servicios/[id]" />
+      <Stack.Protected guard={can('services.write')} redirectTo="(tabs)">
+        <Stack.Screen name="services/new" />
+        <Stack.Screen name="services/[id]" />
       </Stack.Protected>
-      <Stack.Protected guard={puede('account.write')} redirectTo="(pestanas)">
-        <Stack.Screen name="cuenta/editar" />
+      <Stack.Protected guard={can('account.write')} redirectTo="(tabs)">
+        <Stack.Screen name="account/edit" />
       </Stack.Protected>
     </Stack>
   );
